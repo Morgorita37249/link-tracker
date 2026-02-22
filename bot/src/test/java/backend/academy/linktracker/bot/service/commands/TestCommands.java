@@ -12,27 +12,26 @@ public class TestCommands {
     private CommandDispatcher dispatcher;
 
     @BeforeEach
-    void setup(){
+    void setup() {
         dispatcher = new CommandDispatcher(List.of(new StartCommand(), new HelpCommand()));
     }
 
     @Test
-    void testStartCommand(){
+    void testStartCommand() {
         String response = dispatcher.dispatch("/start");
-        assertEquals( "Добро пожаловать! Используйте /help, чтобы посмотреть список команд.", response);
+        assertEquals("Добро пожаловать! Используйте /help, чтобы посмотреть список команд.", response);
     }
 
     @Test
-    void testHelpCommand(){
+    void testHelpCommand() {
         String response = dispatcher.dispatch("/help");
         assertTrue(response.contains("/start -"));
         assertTrue(response.contains("/help -"));
     }
 
     @Test
-    void testUnknownCommand(){
+    void testUnknownCommand() {
         String response = dispatcher.dispatch("/abracadabra");
-        assertEquals( "Неизвестная команда. Используйте /help, чтобы изучить список команд" ,response);
-
+        assertEquals("Неизвестная команда. Используйте /help, чтобы изучить список команд", response);
     }
 }

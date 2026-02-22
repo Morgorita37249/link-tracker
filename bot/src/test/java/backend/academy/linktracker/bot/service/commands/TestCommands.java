@@ -1,11 +1,11 @@
 package backend.academy.linktracker.bot.service.commands;
 
-import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Test;
-import java.util.List;
-
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import java.util.List;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 
 public class TestCommands {
 
@@ -13,12 +13,7 @@ public class TestCommands {
 
     @BeforeEach
     void setup(){
-        dispatcher = new CommandDispatcher(
-            List.of(
-                new StartCommand(),
-                new HelpCommand()
-            )
-        );
+        dispatcher = new CommandDispatcher(List.of(new StartCommand(), new HelpCommand()));
     }
 
     @Test

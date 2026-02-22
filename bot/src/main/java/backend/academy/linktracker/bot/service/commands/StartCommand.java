@@ -8,7 +8,7 @@ public class StartCommand implements CommandHandler {
         return "/start";
     }
 
-    public String description(){
+    public String description() {
         return "Запуск бота";
     }
 

@@ -3,10 +3,14 @@ package backend.academy.linktracker.bot.service;
 import backend.academy.linktracker.bot.service.commands.CommandDispatcher;
 import com.pengrad.telegrambot.UpdatesListener;
 import jakarta.annotation.PostConstruct;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 
 @Service
 public class TelegramUpdateListener {
+
+    private static final Logger log = LoggerFactory.getLogger(TelegramUpdateListener.class);
 
     private final TelegramBotService bot;
     private final CommandDispatcher dispatcher;
@@ -26,9 +30,12 @@ public class TelegramUpdateListener {
                     String text = update.message().text();
                     Long chatId = update.message().chat().id();
 
-                    System.out.println("Received: " + text);
+                    log.info("Received update: chatId={} text={}", chatId, text);
+
                     String response = dispatcher.dispatch(text);
                     bot.sendMessage(chatId, response);
+
+                    log.info("Sending response: chatId={} response={}", chatId, response);
                 }
             });
 

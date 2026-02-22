@@ -29,8 +29,7 @@ public class CommandDispatcher {
 
         CommandHandler handler = commands.get(command);
 
-        if (handler == null)
-            return "Неизвестная команда. Используйте /help, чтобы изучить список команд";
+        if (handler == null) return "Неизвестная команда. Используйте /help, чтобы изучить список команд";
 
         return handler.handle(args);
     }

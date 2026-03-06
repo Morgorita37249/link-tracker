@@ -5,5 +5,5 @@ public interface CommandHandler {
 
     String description();
 
-    String handle(String args);
+    String handle(Long chatId, String args);
 }

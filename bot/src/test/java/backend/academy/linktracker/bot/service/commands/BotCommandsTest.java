@@ -7,7 +7,7 @@ import java.util.List;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
-public class TestCommands {
+public class BotCommandsTest {
 
     private CommandDispatcher dispatcher;
 
@@ -18,20 +18,20 @@ public class TestCommands {
 
     @Test
     void testStartCommand() {
-        String response = dispatcher.dispatch("/start");
+        String response = dispatcher.dispatch(1L, "/start");
         assertEquals("Добро пожаловать! Используйте /help, чтобы посмотреть список команд.", response);
     }
 
     @Test
     void testHelpCommand() {
-        String response = dispatcher.dispatch("/help");
+        String response = dispatcher.dispatch(1L, "/help");
         assertTrue(response.contains("/start -"));
         assertTrue(response.contains("/help -"));
     }
 
     @Test
     void testUnknownCommand() {
-        String response = dispatcher.dispatch("/abracadabra");
+        String response = dispatcher.dispatch(1L, "/abracadabra");
         assertEquals("Неизвестная команда. Используйте /help, чтобы изучить список команд", response);
     }
 }

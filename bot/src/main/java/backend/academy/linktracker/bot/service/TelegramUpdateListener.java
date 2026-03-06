@@ -32,7 +32,7 @@ public class TelegramUpdateListener {
 
                     log.info("Received update: chatId={} text={}", chatId, text);
 
-                    String response = dispatcher.dispatch(text);
+                    String response = dispatcher.dispatch(chatId, text);
                     bot.sendMessage(chatId, response);
 
                     log.info("Sending response: chatId={} response={}", chatId, response);

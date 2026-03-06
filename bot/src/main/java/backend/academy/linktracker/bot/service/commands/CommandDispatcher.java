@@ -15,7 +15,7 @@ public class CommandDispatcher {
         commands = handlers.stream().collect(Collectors.toMap(CommandHandler::command, Function.identity()));
     }
 
-    public String dispatch(String input) {
+    public String dispatch(Long chatId, String input) {
 
         if (input == null || input.isBlank()) return "";
 
@@ -31,7 +31,7 @@ public class CommandDispatcher {
 
         if (handler == null) return "Неизвестная команда. Используйте /help, чтобы изучить список команд";
 
-        return handler.handle(args);
+        return handler.handle(chatId, args);
     }
 
     private String buildHelp() {

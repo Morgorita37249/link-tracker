@@ -1,19 +1,16 @@
 package backend.academy.linktracker.bot.service.commands;
 
-import backend.academy.linktracker.bot.service.TrackedLinkService;
-import backend.academy.linktracker.bot.service.linkparser.LinkParserService;
-import backend.academy.linktracker.bot.service.linkparser.ParsedLink;
+import backend.academy.linktracker.bot.service.UserState;
+import backend.academy.linktracker.bot.service.UserStateService;
 import org.springframework.stereotype.Component;
 
 @Component
 public class TrackCommand implements CommandHandler {
 
-    private final TrackedLinkService linkService;
-    private final LinkParserService parser;
+    private final UserStateService stateService;
 
-    public TrackCommand(TrackedLinkService linkService, LinkParserService parser) {
-        this.linkService = linkService;
-        this.parser = parser;
+    public TrackCommand(UserStateService stateService) {
+        this.stateService = stateService;
     }
 
     @Override
@@ -23,22 +20,12 @@ public class TrackCommand implements CommandHandler {
 
     @Override
     public String description() {
-        return "Начать отслеживание ссылки /track <url>";
+        return "Начать отслеживание ссылки";
     }
 
     @Override
     public String handle(Long chatId, String args) {
-        if (args == null || args.isBlank()) {
-            return "Использование: /track <url>";
-        }
-
-        ParsedLink parsed = parser.parse(args);
-        if (parsed == null) {
-            return "Ссылка некорректная или не поддерживается";
-        }
-
-        linkService.addLink(chatId, args);
-
-        return "Ссылка добавлена: " + args;
+        stateService.setState(chatId, UserState.WAITING_LINK);
+        return "Отправьте ссылку для отслеживания";
     }
 }

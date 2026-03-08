@@ -1,15 +1,18 @@
 package backend.academy.linktracker.bot.service.commands;
 
-import backend.academy.linktracker.bot.service.TrackedLinkService;
-import java.util.Set;
+import backend.academy.linktracker.bot.client.ScrapperClient;
+import backend.academy.linktracker.bot.dto.LinkResponse;
+import backend.academy.linktracker.bot.dto.ListLinksResponse;
 import org.springframework.stereotype.Component;
+import java.util.List;
 
 @Component
 public class ListCommand implements CommandHandler {
-    private final TrackedLinkService linkService;
 
-    public ListCommand(TrackedLinkService linkService) {
-        this.linkService = linkService;
+    private final ScrapperClient client;
+
+    public ListCommand(ScrapperClient client) {
+        this.client = client;
     }
 
     @Override
@@ -19,20 +22,53 @@ public class ListCommand implements CommandHandler {
 
     @Override
     public String description() {
-        return "Показать отслеживаемые ссылки";
+        return "Показать отслеживаемые ссылки, дополнительно можно передать тег";
     }
 
     @Override
     public String handle(Long chatId, String args) {
-        Set<String> links = linkService.getLinks(chatId);
+        ListLinksResponse response = client.getLinks(chatId);
 
-        if (links.isEmpty()) {
-            return "Вы не отслеживаете ни одной ссылки";
+        if (response.links() == null || response.links().isEmpty()) {
+            return "У вас нет отслеживаемых ссылок";
         }
-        StringBuilder result = new StringBuilder("Отслеживаемые ссылки:\n");
 
-        for (String link : links) {
-            result.append("- ").append(link).append("\n");
+        List<LinkResponse> links = response.links();
+
+        String tagFilter = args != null && !args.isBlank() ? args.trim() : null;
+
+        if (tagFilter != null) {
+            links = links.stream()
+                    .filter(link -> link.tags() != null && link.tags().contains(tagFilter))
+                    .toList();
+
+            if (links.isEmpty()) {
+                return "Нет ссылок с тегом \"" + tagFilter + "\"";
+            }
+        }
+
+        StringBuilder result = new StringBuilder();
+
+        if (tagFilter != null) {
+            result.append("Ссылки с тегом \"").append(tagFilter).append("\":\n\n");
+        } else {
+            result.append("Ваши отслеживаемые ссылки:\n\n");
+        }
+
+        for (int i = 0; i < links.size(); i++) {
+            LinkResponse link = links.get(i);
+
+            result.append(i + 1).append(". ").append(link.url()).append("\n");
+
+            if (link.tags() != null && !link.tags().isEmpty()) {
+                result.append("   Теги: ")
+                        .append(String.join(", ", link.tags()))
+                        .append("\n");
+            }
+
+            if (i < links.size() - 1) {
+                result.append("\n");
+            }
         }
 
         return result.toString();

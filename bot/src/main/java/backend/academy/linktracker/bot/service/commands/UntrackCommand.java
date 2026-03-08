@@ -1,14 +1,16 @@
 package backend.academy.linktracker.bot.service.commands;
 
-import backend.academy.linktracker.bot.service.TrackedLinkService;
+import backend.academy.linktracker.bot.service.UserState;
+import backend.academy.linktracker.bot.service.UserStateService;
 import org.springframework.stereotype.Component;
 
 @Component
 public class UntrackCommand implements CommandHandler {
-    private final TrackedLinkService linkService;
 
-    public UntrackCommand(TrackedLinkService linkService) {
-        this.linkService = linkService;
+    private final UserStateService stateService;
+
+    public UntrackCommand(UserStateService stateService) {
+        this.stateService = stateService;
     }
 
     @Override
@@ -18,16 +20,19 @@ public class UntrackCommand implements CommandHandler {
 
     @Override
     public String description() {
-        return "Прекратить отслеживание ссылки /untrack <url>";
+        return "Прекратить отслеживание ссылки";
     }
 
     @Override
     public String handle(Long chatId, String args) {
-        if (args == null || args.isBlank()) {
-            return "Использование: /untrack <url>";
-        }
-        linkService.removeLink(chatId, args);
+        UserState currentState = stateService.getState(chatId);
 
-        return "Ссылка удалена: " + args;
+        // Если пользователь уже в каком-то диалоге, сначала отменяем его
+        if (currentState != UserState.IDLE) {
+            stateService.clear(chatId);
+        }
+
+        stateService.setState(chatId, UserState.WAITING_UNTRACK_LINK);
+        return "Отправьте ссылку, которую хотите перестать отслеживать";
     }
 }

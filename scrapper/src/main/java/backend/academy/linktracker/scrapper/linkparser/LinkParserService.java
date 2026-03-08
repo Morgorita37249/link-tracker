@@ -1,4 +1,4 @@
-package backend.academy.linktracker.bot.service.linkparser;
+package backend.academy.linktracker.scrapper.linkparser;
 
 import java.util.List;
 import org.springframework.stereotype.Service;

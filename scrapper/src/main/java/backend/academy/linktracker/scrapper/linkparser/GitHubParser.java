@@ -1,4 +1,4 @@
-package backend.academy.linktracker.bot.service.linkparser;
+package backend.academy.linktracker.scrapper.linkparser;
 
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;

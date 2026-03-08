@@ -21,8 +21,7 @@ class ListCommandTest {
     @Test
     void shouldReturnEmptyMessageWhenNoLinks() {
 
-        when(client.getLinks(1L))
-            .thenReturn(new ListLinksResponse(List.of(), 0));
+        when(client.getLinks(1L)).thenReturn(new ListLinksResponse(List.of(), 0));
 
         String result = command.handle(1L, "");
 
@@ -32,12 +31,9 @@ class ListCommandTest {
     @Test
     void shouldReturnLinks() {
 
-        var links = List.of(
-            new LinkResponse(1L, "https://github.com/test/repo", List.of(), List.of())
-        );
+        var links = List.of(new LinkResponse(1L, "https://github.com/test/repo", List.of(), List.of()));
 
-        when(client.getLinks(1L))
-            .thenReturn(new ListLinksResponse(links, 1));
+        when(client.getLinks(1L)).thenReturn(new ListLinksResponse(links, 1));
 
         String result = command.handle(1L, "");
 
@@ -48,12 +44,10 @@ class ListCommandTest {
     void shouldFilterByTag() {
 
         var links = List.of(
-            new LinkResponse(1L, "https://github.com/test/repo", List.of("work"), List.of()),
-            new LinkResponse(2L, "https://github.com/test/repo2", List.of("home"), List.of())
-        );
+                new LinkResponse(1L, "https://github.com/test/repo", List.of("work"), List.of()),
+                new LinkResponse(2L, "https://github.com/test/repo2", List.of("home"), List.of()));
 
-        when(client.getLinks(1L))
-            .thenReturn(new ListLinksResponse(links, 2));
+        when(client.getLinks(1L)).thenReturn(new ListLinksResponse(links, 2));
 
         String result = command.handle(1L, "work");
 

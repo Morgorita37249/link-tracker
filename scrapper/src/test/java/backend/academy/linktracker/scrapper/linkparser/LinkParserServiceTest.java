@@ -11,9 +11,7 @@ class LinkParserServiceTest {
     @Test
     void shouldParseGithubLink() {
 
-        var service = new LinkParserService(
-            List.of(new GitHubParser(), new StackOverflowLinkParser())
-        );
+        var service = new LinkParserService(List.of(new GitHubParser(), new StackOverflowLinkParser()));
 
         var result = service.parse("https://github.com/test/repo");
 
@@ -23,9 +21,7 @@ class LinkParserServiceTest {
     @Test
     void shouldParseStackOverflowLink() {
 
-        var service = new LinkParserService(
-            List.of(new GitHubParser(), new StackOverflowLinkParser())
-        );
+        var service = new LinkParserService(List.of(new GitHubParser(), new StackOverflowLinkParser()));
 
         var result = service.parse("https://stackoverflow.com/questions/123/test");
 
@@ -35,9 +31,7 @@ class LinkParserServiceTest {
     @Test
     void shouldReturnNullIfNoParserMatches() {
 
-        var service = new LinkParserService(
-            List.of(new GitHubParser(), new StackOverflowLinkParser())
-        );
+        var service = new LinkParserService(List.of(new GitHubParser(), new StackOverflowLinkParser()));
 
         var result = service.parse("https://google.com");
 

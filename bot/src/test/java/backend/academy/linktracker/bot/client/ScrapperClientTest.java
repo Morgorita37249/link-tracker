@@ -22,7 +22,6 @@ class ScrapperClientTest {
 
         client.registerChat(1L);
 
-        verify(restTemplate)
-            .postForObject("http://localhost:8081/tg-chat/{id}", null, Void.class, 1L);
+        verify(restTemplate).postForObject("http://localhost:8081/tg-chat/{id}", null, Void.class, 1L);
     }
 }

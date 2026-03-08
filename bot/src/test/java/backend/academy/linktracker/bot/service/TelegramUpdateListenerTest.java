@@ -21,8 +21,7 @@ class TelegramUpdateListenerTest {
 
         when(dispatcher.dispatch(1L, "hello")).thenReturn("response");
 
-        TelegramUpdateListener listener =
-            new TelegramUpdateListener(bot, dispatcher, null, null);
+        TelegramUpdateListener listener = new TelegramUpdateListener(bot, dispatcher, null, null);
 
         listener.init();
 
@@ -35,8 +34,7 @@ class TelegramUpdateListenerTest {
         when(message.chat()).thenReturn(chat);
         when(chat.id()).thenReturn(1L);
 
-        UpdatesListener updatesListener =
-            invocation -> UpdatesListener.CONFIRMED_UPDATES_ALL;
+        UpdatesListener updatesListener = invocation -> UpdatesListener.CONFIRMED_UPDATES_ALL;
 
         listener.init();
 

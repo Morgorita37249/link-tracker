@@ -31,7 +31,6 @@ public class ScrapperClient {
         return scrapperProperties.getBaseUrl() + path;
     }
 
-
     public void registerChat(Long chatId) {
         try {
             String url = buildUrl("/tg-chat/{id}");
@@ -61,6 +60,7 @@ public class ScrapperClient {
             throw e;
         }
     }
+
     public void removeLink(Long chatId, RemoveLinkRequest request) throws LinkNotFoundException {
         try {
             HttpHeaders headers = new HttpHeaders();

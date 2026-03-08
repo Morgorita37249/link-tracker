@@ -6,4 +6,3 @@ public enum UserState {
     WAITING_TAGS,
     WAITING_UNTRACK_LINK
 }
-

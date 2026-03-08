@@ -17,13 +17,14 @@ class CommandDispatcherTest {
     private final UserStateService stateService = new UserStateService();
     private final ScrapperClient scrapperClient = Mockito.mock(ScrapperClient.class);
 
-    private final CommandDispatcher dispatcher =
-        new CommandDispatcher(List.of(
-            new TrackCommand(stateService),
-            new UntrackCommand(stateService),
-            new HelpCommand(),
-            new StartCommand()
-        ), stateService, scrapperClient);
+    private final CommandDispatcher dispatcher = new CommandDispatcher(
+            List.of(
+                    new TrackCommand(stateService),
+                    new UntrackCommand(stateService),
+                    new HelpCommand(),
+                    new StartCommand()),
+            stateService,
+            scrapperClient);
 
     @Test
     void shouldHandleUnknownCommand() {
@@ -55,8 +56,7 @@ class CommandDispatcherTest {
     @Test
     void shouldAcceptValidLink() {
 
-        when(scrapperClient.getLinks(1L))
-            .thenReturn(new ListLinksResponse(List.of(), 0));
+        when(scrapperClient.getLinks(1L)).thenReturn(new ListLinksResponse(List.of(), 0));
 
         dispatcher.dispatch(1L, "/track");
 

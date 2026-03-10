@@ -61,12 +61,11 @@ public class LinkUpdateScheduler {
 
     private void checkLinkForUpdates(LinkResponse link) {
         ParsedLink parsed = parser.parse(link.url());
-        String currentUpdate = null;
 
         if (parsed instanceof GitHubLink(String owner, String repo)) {
             try {
                 var response = githubClient.getRepository(owner, repo);
-                currentUpdate = response.updatedAt();
+                String currentUpdate = response.updatedAt();
 
                 String lastUpdate = lastUpdates.get(link.url());
                 if (lastUpdate != null && !lastUpdate.equals(currentUpdate)) {
@@ -78,15 +77,16 @@ public class LinkUpdateScheduler {
             } catch (Exception e) {
                 log.error("Failed to fetch GitHub repo: {}/{}", owner, repo, e);
             }
-        }
-
-        if (parsed instanceof StackOverflowLink(long questionId)) {
+        } else if (parsed instanceof StackOverflowLink(long questionId)) {
             try {
                 var response = stackOverflowClient.getQuestion(questionId);
+
                 if (response != null
                         && response.items() != null
                         && !response.items().isEmpty()) {
-                    currentUpdate = String.valueOf(response.items().get(0).lastActivityDate());
+
+                    String currentUpdate =
+                            String.valueOf(response.items().getFirst().lastActivityDate());
 
                     String lastUpdate = lastUpdates.get(link.url());
                     if (lastUpdate != null && !lastUpdate.equals(currentUpdate)) {
@@ -95,13 +95,10 @@ public class LinkUpdateScheduler {
 
                     lastUpdates.put(link.url(), currentUpdate);
                 }
+
             } catch (Exception e) {
                 log.error("Failed to fetch StackOverflow question: {}", questionId, e);
             }
-        }
-
-        if (currentUpdate != null && !lastUpdates.containsKey(link.url())) {
-            lastUpdates.put(link.url(), currentUpdate);
         }
     }
 

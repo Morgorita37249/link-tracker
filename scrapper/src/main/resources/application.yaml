@@ -16,4 +16,4 @@ app:
     access-token: ${STACKOVERFLOW_ACCESS_KEY} # Use env variable. DO NOT KEEP TOKEN HERE
   github:
     token: ${GITHUB_TOKEN} # Use env variable. DO NOT KEEP TOKEN HERE
-access-type: ${ACCESS_TYPE:SQL}
+access-type: ${ACCESS_TYPE:ORM}

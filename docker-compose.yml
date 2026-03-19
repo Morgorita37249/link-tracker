@@ -1,0 +1,82 @@
+version: '3.8'
+
+services:
+  postgres:
+    image: postgres:15
+    container_name: linktracker-postgres
+    environment:
+      POSTGRES_DB: linktracker
+      POSTGRES_USER: linktracker
+      POSTGRES_PASSWORD: linktracker
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U linktracker -d linktracker"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - linktracker-network
+
+  liquibase:
+    image: liquibase/liquibase:4.25
+    container_name: linktracker-liquibase
+    depends_on:
+      postgres:
+        condition: service_healthy
+    volumes:
+      - ./migrations:/liquibase/migrations
+    working_dir: /liquibase
+    command:
+      - --changeLogFile=migrations/master.xml
+      - --url=jdbc:postgresql://postgres:5432/linktracker
+      - --username=linktracker
+      - --password=linktracker
+      - update
+    networks:
+      - linktracker-network
+
+  scrapper:
+    build:
+      context: ./scrapper
+      dockerfile: Dockerfile
+    container_name: linktracker-scrapper
+    depends_on:
+      liquibase:
+        condition: service_completed_successfully
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/linktracker
+      SPRING_DATASOURCE_USERNAME: linktracker
+      SPRING_DATASOURCE_PASSWORD: linktracker
+      ACCESS_TYPE: SQL
+      GITHUB_TOKEN: ${GITHUB_TOKEN}
+      STACKOVERFLOW_KEY: ${STACKOVERFLOW_KEY}
+      STACKOVERFLOW_ACCESS_TOKEN: ${STACKOVERFLOW_ACCESS_TOKEN}
+    ports:
+      - "8081:8081"
+    networks:
+      - linktracker-network
+
+  bot:
+    build:
+      context: ./bot
+      dockerfile: Dockerfile
+    container_name: linktracker-bot
+    depends_on:
+      - scrapper
+    environment:
+      TELEGRAM_BOT_TOKEN: ${TELEGRAM_BOT_TOKEN}
+      SCRAPPER_URL: http://scrapper:8081
+    ports:
+      - "8080:8080"
+    networks:
+      - linktracker-network
+
+volumes:
+  postgres_data:
+
+networks:
+  linktracker-network:
+    driver: bridge

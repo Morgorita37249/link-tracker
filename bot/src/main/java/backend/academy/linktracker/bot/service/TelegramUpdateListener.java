@@ -18,9 +18,7 @@ public class TelegramUpdateListener {
 
     public TelegramUpdateListener(
             TelegramBotService bot,
-            CommandDispatcher dispatcher,
-            UserStateService stateService,
-            ScrapperClient scrapperClient) {
+            CommandDispatcher dispatcher) {
         this.bot = bot;
         this.dispatcher = dispatcher;
     }

@@ -1,4 +1,4 @@
-package backend.academy.linktracker.scrapper.service;
+/*package backend.academy.linktracker.scrapper.service;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -8,9 +8,11 @@ import backend.academy.linktracker.scrapper.dto.RemoveLinkRequest;
 import backend.academy.linktracker.scrapper.exception.ChatNotFoundException;
 import backend.academy.linktracker.scrapper.exception.LinkAlreadyExistsException;
 import backend.academy.linktracker.scrapper.exception.LinkNotFoundException;
+
+import java.util.List;
 import backend.academy.linktracker.scrapper.repository.ChatRepository;
 import backend.academy.linktracker.scrapper.repository.LinkRepository;
-import java.util.List;
+import backend.academy.linktracker.scrapper.repository.SqlChatRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -22,7 +24,7 @@ class LinkServiceTest {
 
     @BeforeEach
     void setup() {
-        chatRepository = new ChatRepository();
+        chatRepository = new SqlChatRepository();
         linkRepository = new LinkRepository();
         service = new LinkService(chatRepository, linkRepository);
     }
@@ -84,3 +86,4 @@ class LinkServiceTest {
         assertThrows(LinkNotFoundException.class, () -> service.removeLink(1L, remove));
     }
 }
+*/

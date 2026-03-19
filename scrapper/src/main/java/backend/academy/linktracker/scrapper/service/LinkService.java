@@ -7,10 +7,11 @@ import backend.academy.linktracker.scrapper.dto.RemoveLinkRequest;
 import backend.academy.linktracker.scrapper.exception.ChatNotFoundException;
 import backend.academy.linktracker.scrapper.exception.LinkAlreadyExistsException;
 import backend.academy.linktracker.scrapper.exception.LinkNotFoundException;
-import backend.academy.linktracker.scrapper.repository.ChatRepository;
-import backend.academy.linktracker.scrapper.repository.LinkRepository;
+
 import java.util.List;
 import java.util.concurrent.atomic.AtomicLong;
+import backend.academy.linktracker.scrapper.repository.ChatRepository;
+import backend.academy.linktracker.scrapper.repository.LinkRepository;
 import org.springframework.stereotype.Service;
 
 @Service
@@ -44,7 +45,7 @@ public class LinkService {
                 request.tags() != null ? request.tags() : List.of(),
                 request.filters() != null ? request.filters() : List.of());
 
-        linkRepository.add(chatId, link);
+        linkRepository.add(chatId, request.link(), request.tags());
         return link;
     }
 

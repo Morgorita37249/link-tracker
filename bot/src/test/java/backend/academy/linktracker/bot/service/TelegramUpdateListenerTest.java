@@ -21,7 +21,7 @@ class TelegramUpdateListenerTest {
 
         when(dispatcher.dispatch(1L, "hello")).thenReturn("response");
 
-        TelegramUpdateListener listener = new TelegramUpdateListener(bot, dispatcher, null, null);
+        TelegramUpdateListener listener = new TelegramUpdateListener(bot, dispatcher);
 
         listener.init();
 

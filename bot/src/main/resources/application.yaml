@@ -12,4 +12,4 @@ app:
     update-listener-sleep: 1s
     debug: false
   scrapper:
-    base-url: ${SCRAPPER_URL:http://localhost:8081}
+    base-url: ${SCRAPPER_URL:http://scrapper:8081}

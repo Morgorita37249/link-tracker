@@ -1,89 +1,129 @@
-/*package backend.academy.linktracker.scrapper.service;
+package backend.academy.linktracker.scrapper.service;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.Mockito.*;
 
 import backend.academy.linktracker.scrapper.dto.AddLinkRequest;
+import backend.academy.linktracker.scrapper.dto.LinkResponse;
 import backend.academy.linktracker.scrapper.dto.RemoveLinkRequest;
 import backend.academy.linktracker.scrapper.exception.ChatNotFoundException;
 import backend.academy.linktracker.scrapper.exception.LinkAlreadyExistsException;
 import backend.academy.linktracker.scrapper.exception.LinkNotFoundException;
-
-import java.util.List;
 import backend.academy.linktracker.scrapper.repository.ChatRepository;
 import backend.academy.linktracker.scrapper.repository.LinkRepository;
-import backend.academy.linktracker.scrapper.repository.SqlChatRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.InjectMocks;
+import org.mockito.Mock;
+import org.mockito.junit.jupiter.MockitoExtension;
+import java.util.List;
 
+@ExtendWith(MockitoExtension.class)
 class LinkServiceTest {
 
+    @Mock
     private ChatRepository chatRepository;
-    private LinkRepository linkRepository;
-    private LinkService service;
 
-    @BeforeEach
-    void setup() {
-        chatRepository = new SqlChatRepository();
-        linkRepository = new LinkRepository();
-        service = new LinkService(chatRepository, linkRepository);
-    }
+    @Mock
+    private LinkRepository linkRepository;
+
+    @InjectMocks
+    private LinkService linkService;
+
+    private final Long CHAT_ID = 1L;
+    private final String URL = "https://github.com/test/repo";
+    private final List<String> TAGS = List.of("java", "spring");
 
     @Test
     void shouldAddLink() {
+        when(chatRepository.exists(CHAT_ID)).thenReturn(true);
+        when(linkRepository.getLinks(CHAT_ID)).thenReturn(List.of());
 
-        chatRepository.add(1L);
+        AddLinkRequest request = new AddLinkRequest(URL, TAGS, List.of());
 
-        var request = new AddLinkRequest("https://github.com/test/repo", List.of(), List.of());
+        LinkResponse response = linkService.addLink(CHAT_ID, request);
 
-        var result = service.addLink(1L, request);
-
-        assertEquals("https://github.com/test/repo", result.url());
+        assertEquals(URL, response.url());
+        assertEquals(TAGS, response.tags());
+        verify(linkRepository).add(CHAT_ID, URL, TAGS);
     }
 
     @Test
-    void shouldThrowIfChatNotRegistered() {
+    void shouldThrowExceptionWhenChatNotRegistered() {
+        when(chatRepository.exists(CHAT_ID)).thenReturn(false);
 
-        var request = new AddLinkRequest("https://github.com/test/repo", List.of(), List.of());
+        AddLinkRequest request = new AddLinkRequest(URL, TAGS, List.of());
 
-        assertThrows(ChatNotFoundException.class, () -> service.addLink(1L, request));
+        assertThrows(ChatNotFoundException.class,
+            () -> linkService.addLink(CHAT_ID, request));
+
+        verify(linkRepository, never()).add(any(), any(), any());
     }
 
     @Test
-    void shouldThrowIfLinkAlreadyExists() {
+    void shouldThrowExceptionWhenLinkAlreadyExists() {
+        when(chatRepository.exists(CHAT_ID)).thenReturn(true);
 
-        chatRepository.add(1L);
+        LinkResponse existingLink = new LinkResponse(1L, URL, TAGS, List.of());
+        when(linkRepository.getLinks(CHAT_ID)).thenReturn(List.of(existingLink));
 
-        var request = new AddLinkRequest("https://github.com/test/repo", List.of(), List.of());
+        AddLinkRequest request = new AddLinkRequest(URL, TAGS, List.of());
 
-        service.addLink(1L, request);
+        assertThrows(LinkAlreadyExistsException.class,
+            () -> linkService.addLink(CHAT_ID, request));
 
-        assertThrows(LinkAlreadyExistsException.class, () -> service.addLink(1L, request));
+        verify(linkRepository, never()).add(any(), any(), any());
     }
 
     @Test
     void shouldRemoveLink() {
+        when(chatRepository.exists(CHAT_ID)).thenReturn(true);
 
-        chatRepository.add(1L);
+        LinkResponse existingLink = new LinkResponse(1L, URL, TAGS, List.of());
+        when(linkRepository.getLinks(CHAT_ID)).thenReturn(List.of(existingLink));
 
-        var request = new AddLinkRequest("https://github.com/test/repo", List.of(), List.of());
-        service.addLink(1L, request);
+        RemoveLinkRequest request = new RemoveLinkRequest(URL);
 
-        var remove = new RemoveLinkRequest("https://github.com/test/repo");
+        LinkResponse response = linkService.removeLink(CHAT_ID, request);
 
-        var result = service.removeLink(1L, remove);
-
-        assertEquals("https://github.com/test/repo", result.url());
+        assertEquals(URL, response.url());
+        verify(linkRepository).remove(CHAT_ID, URL);
     }
 
     @Test
-    void shouldThrowIfLinkNotFound() {
+    void shouldThrowExceptionWhenRemovingNonExistentLink() {
+        when(chatRepository.exists(CHAT_ID)).thenReturn(true);
+        when(linkRepository.getLinks(CHAT_ID)).thenReturn(List.of());
 
-        chatRepository.add(1L);
+        RemoveLinkRequest request = new RemoveLinkRequest(URL);
+        assertThrows(LinkNotFoundException.class,
+            () -> linkService.removeLink(CHAT_ID, request));
 
-        var remove = new RemoveLinkRequest("https://github.com/test/repo");
+        verify(linkRepository, never()).remove(any(), any());
+    }
 
-        assertThrows(LinkNotFoundException.class, () -> service.removeLink(1L, remove));
+    @Test
+    void shouldThrowExceptionWhenRemovingFromNonExistentChat() {
+        when(chatRepository.exists(CHAT_ID)).thenReturn(false);
+
+        RemoveLinkRequest request = new RemoveLinkRequest(URL);
+        assertThrows(ChatNotFoundException.class,
+            () -> linkService.removeLink(CHAT_ID, request));
+
+        verify(linkRepository, never()).remove(any(), any());
+    }
+
+    @Test
+    void shouldListLinks() {
+        List<LinkResponse> expectedLinks = List.of(
+            new LinkResponse(1L, URL, TAGS, List.of())
+        );
+        when(linkRepository.getLinks(CHAT_ID)).thenReturn(expectedLinks);
+
+        var response = linkService.listLinks(CHAT_ID);
+
+        assertEquals(1, response.size());
+        assertEquals(expectedLinks, response.links());
     }
 }
-*/

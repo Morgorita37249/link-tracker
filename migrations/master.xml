@@ -6,4 +6,5 @@
                       http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.20.xsd">
 
     <includeAll path="v1/" relativeToChangelogFile="true"/>
+    <includeAll path="v2/" relativeToChangelogFile="true"/>
 </databaseChangeLog>

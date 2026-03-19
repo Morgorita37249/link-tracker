@@ -14,6 +14,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import backend.academy.linktracker.bot.properties.TelegramProperties;
+import com.github.tomakehurst.wiremock.client.WireMock;
 import com.pengrad.telegrambot.TelegramBot;
 import com.pengrad.telegrambot.UpdatesListener;
 import com.pengrad.telegrambot.model.Message;
@@ -26,6 +27,7 @@ import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
 import org.assertj.core.api.WithAssertions;
 import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -40,6 +42,13 @@ import org.wiremock.spring.EnableWireMock;
 @ActiveProfiles("test")
 @EnableWireMock
 class TelegramBotIntegrationTest implements WithAssertions {
+
+    @BeforeEach
+    void setUp() {
+        WireMock.reset();
+        WireMock.resetAllRequests();
+        WireMock.resetToDefault();
+    }
 
     @Autowired
     TelegramBot telegramBot;
@@ -80,30 +89,30 @@ class TelegramBotIntegrationTest implements WithAssertions {
                         .withStatus(200)
                         .withHeader(HttpHeaders.CONTENT_TYPE, MediaType.APPLICATION_JSON_VALUE)
                         .withBody("""
+                            {
+                              "ok": true,
+                              "result": [
                                 {
-                                  "ok": true,
-                                  "result": [
-                                    {
-                                      "update_id": 123456,
-                                      "message": {
-                                        "message_id": 1,
-                                        "from": {
-                                          "id": 987654321,
-                                          "is_bot": false,
-                                          "first_name": "Test",
-                                          "username": "testuser"
-                                        },
-                                        "chat": {
-                                          "id": 987654321,
-                                          "type": "private"
-                                        },
-                                        "date": 1234567890,
-                                        "text": "Hello Bot"
-                                      }
-                                    }
-                                  ]
+                                  "update_id": 123456,
+                                  "message": {
+                                    "message_id": 1,
+                                    "from": {
+                                      "id": 987654321,
+                                      "is_bot": false,
+                                      "first_name": "Test",
+                                      "username": "testuser"
+                                    },
+                                    "chat": {
+                                      "id": 987654321,
+                                      "type": "private"
+                                    },
+                                    "date": 1234567890,
+                                    "text": "Hello Bot"
+                                  }
                                 }
-                                """))
+                              ]
+                            }
+                            """))
                 .willSetStateTo("Updates Received"));
 
         stubFor(post(urlMatching("/bot[^/]+/getUpdates"))
@@ -113,11 +122,11 @@ class TelegramBotIntegrationTest implements WithAssertions {
                         .withStatus(200)
                         .withHeader(HttpHeaders.CONTENT_TYPE, MediaType.APPLICATION_JSON_VALUE)
                         .withBody("""
-                                {
-                                  "ok": true,
-                                  "result": []
-                                }
-                                """)));
+                            {
+                              "ok": true,
+                              "result": []
+                            }
+                            """)));
 
         List<Update> receivedUpdates = new CopyOnWriteArrayList<>();
         CountDownLatch latch = new CountDownLatch(1);

@@ -1,6 +1,5 @@
 package backend.academy.linktracker.bot.service;
 
-import backend.academy.linktracker.bot.client.ScrapperClient;
 import backend.academy.linktracker.bot.service.commands.CommandDispatcher;
 import com.pengrad.telegrambot.UpdatesListener;
 import jakarta.annotation.PostConstruct;
@@ -16,9 +15,7 @@ public class TelegramUpdateListener {
     private final TelegramBotService bot;
     private final CommandDispatcher dispatcher;
 
-    public TelegramUpdateListener(
-            TelegramBotService bot,
-            CommandDispatcher dispatcher) {
+    public TelegramUpdateListener(TelegramBotService bot, CommandDispatcher dispatcher) {
         this.bot = bot;
         this.dispatcher = dispatcher;
     }

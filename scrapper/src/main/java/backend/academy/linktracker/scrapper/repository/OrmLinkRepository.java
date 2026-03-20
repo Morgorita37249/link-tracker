@@ -8,6 +8,8 @@ import backend.academy.linktracker.scrapper.repository.jpa.JpaChatRepository;
 import backend.academy.linktracker.scrapper.repository.jpa.JpaLinkRepository;
 import backend.academy.linktracker.scrapper.repository.jpa.JpaTagRepository;
 import java.util.List;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
@@ -29,6 +31,7 @@ public class OrmLinkRepository implements LinkRepository {
     @Override
     @Transactional
     public void add(Long chatId, String url, List<String> tags) {
+        log.debug("ORM: adding link url={} to chatId={}", url, chatId);
 
         ChatEntity chat = chatRepo.findById(chatId).orElseThrow(() -> new RuntimeException("Chat not found"));
 
@@ -48,6 +51,8 @@ public class OrmLinkRepository implements LinkRepository {
         if (!chat.getLinks().contains(link)) {
             chat.getLinks().add(link);
             link.getChats().add(chat);
+
+            log.debug("Link {} attached to chat {}", url, chatId);
         }
     }
 
@@ -59,7 +64,7 @@ public class OrmLinkRepository implements LinkRepository {
     @Override
     @Transactional
     public void remove(Long chatId, String url) {
-
+        log.debug("ORM: removing link url={} from chatId={}", url, chatId);
         LinkEntity link = linkRepo.findByUrl(url).orElseThrow(() -> new RuntimeException("Link not found"));
 
         ChatEntity chat = chatRepo.findById(chatId).orElseThrow(() -> new RuntimeException("Chat not found"));
@@ -89,4 +94,6 @@ public class OrmLinkRepository implements LinkRepository {
                 link.getTags().stream().map(TagEntity::getName).toList(),
                 List.of());
     }
+
+    private static final Logger log = LoggerFactory.getLogger(OrmLinkRepository.class);
 }

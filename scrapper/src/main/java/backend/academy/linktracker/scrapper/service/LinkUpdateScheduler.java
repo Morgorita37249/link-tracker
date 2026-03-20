@@ -9,10 +9,10 @@ import backend.academy.linktracker.scrapper.linkparser.GitHubLink;
 import backend.academy.linktracker.scrapper.linkparser.LinkParserService;
 import backend.academy.linktracker.scrapper.linkparser.ParsedLink;
 import backend.academy.linktracker.scrapper.linkparser.StackOverflowLink;
+import backend.academy.linktracker.scrapper.repository.LinkRepository;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
-import backend.academy.linktracker.scrapper.repository.LinkRepository;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.scheduling.annotation.Scheduled;
@@ -62,7 +62,11 @@ public class LinkUpdateScheduler {
     private void checkLinkForUpdates(LinkResponse link) {
         ParsedLink parsed = parser.parse(link.url());
 
-        if (parsed instanceof GitHubLink(String owner, String repo)) {
+        if (parsed instanceof GitHubLink gitHubLink) {
+
+            String owner = gitHubLink.owner();
+            String repo = gitHubLink.repo();
+
             try {
                 var response = githubClient.getRepository(owner, repo);
                 String currentUpdate = response.updatedAt();
@@ -77,7 +81,11 @@ public class LinkUpdateScheduler {
             } catch (Exception e) {
                 log.error("Failed to fetch GitHub repo: {}/{}", owner, repo, e);
             }
-        } else if (parsed instanceof StackOverflowLink(long questionId)) {
+
+        } else if (parsed instanceof StackOverflowLink stackOverflowLink) {
+
+            long questionId = stackOverflowLink.questionId();
+
             try {
                 var response = stackOverflowClient.getQuestion(questionId);
 

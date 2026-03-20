@@ -160,5 +160,4 @@ class SqlLinkRepositoryTest {
         assertEquals(1, links.getFirst().tags().size());
         assertEquals("java", links.getFirst().tags().getFirst());
     }
-
 }

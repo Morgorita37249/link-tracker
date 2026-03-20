@@ -25,9 +25,9 @@ class TgChatControllerTest {
 
     @Container
     static PostgreSQLContainer<?> postgres = new PostgreSQLContainer<>("postgres:15")
-        .withDatabaseName("testdb")
-        .withUsername("test")
-        .withPassword("test");
+            .withDatabaseName("testdb")
+            .withUsername("test")
+            .withPassword("test");
 
     private SqlChatRepository chatRepository;
     private TgChatController controller;
@@ -35,13 +35,8 @@ class TgChatControllerTest {
 
     @BeforeEach
     void setUp() {
-        jdbcTemplate = new JdbcTemplate(
-            new org.springframework.jdbc.datasource.DriverManagerDataSource(
-                postgres.getJdbcUrl(),
-                postgres.getUsername(),
-                postgres.getPassword()
-            )
-        );
+        jdbcTemplate = new JdbcTemplate(new org.springframework.jdbc.datasource.DriverManagerDataSource(
+                postgres.getJdbcUrl(), postgres.getUsername(), postgres.getPassword()));
         jdbcTemplate.execute("CREATE TABLE IF NOT EXISTS chats (id BIGINT PRIMARY KEY)");
 
         jdbcTemplate.execute("DELETE FROM chats");
@@ -87,10 +82,10 @@ class TgChatControllerTest {
         @Override
         public void initialize(ConfigurableApplicationContext context) {
             TestPropertyValues.of(
-                "spring.datasource.url=" + postgres.getJdbcUrl(),
-                "spring.datasource.username=" + postgres.getUsername(),
-                "spring.datasource.password=" + postgres.getPassword()
-            ).applyTo(context);
+                            "spring.datasource.url=" + postgres.getJdbcUrl(),
+                            "spring.datasource.username=" + postgres.getUsername(),
+                            "spring.datasource.password=" + postgres.getPassword())
+                    .applyTo(context);
         }
     }
 }

@@ -16,9 +16,9 @@ class SqlChatRepositoryTest {
 
     @Container
     static PostgreSQLContainer<?> postgres = new PostgreSQLContainer<>("postgres:15")
-        .withDatabaseName("testdb")
-        .withUsername("test")
-        .withPassword("test");
+            .withDatabaseName("testdb")
+            .withUsername("test")
+            .withPassword("test");
 
     private SqlChatRepository chatRepository;
     private JdbcTemplate jdbcTemplate;
@@ -61,10 +61,7 @@ class SqlChatRepositoryTest {
 
         assertTrue(chatRepository.exists(1L));
 
-        Integer count = jdbcTemplate.queryForObject(
-            "SELECT COUNT(*) FROM chats WHERE id = 1",
-            Integer.class
-        );
+        Integer count = jdbcTemplate.queryForObject("SELECT COUNT(*) FROM chats WHERE id = 1", Integer.class);
         assertTrue(count == 1);
     }
 }

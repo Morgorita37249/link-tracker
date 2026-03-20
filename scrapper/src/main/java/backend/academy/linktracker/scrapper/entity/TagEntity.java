@@ -29,6 +29,7 @@ public class TagEntity {
     public TagEntity(String name) {
         this.name = name;
     }
+
     @Override
     public boolean equals(Object o) {
         if (this == o) return true;
@@ -40,10 +41,28 @@ public class TagEntity {
     public int hashCode() {
         return name != null ? name.hashCode() : 0;
     }
-    public Long getId() { return id; }
-    public void setId(Long id) { this.id = id; }
-    public String getName() { return name; }
-    public void setName(String name) { this.name = name; }
-    public List<LinkEntity> getLinks() { return links; }
-    public void setLinks(List<LinkEntity> links) { this.links = links; }
+
+    public Long getId() {
+        return id;
+    }
+
+    public void setId(Long id) {
+        this.id = id;
+    }
+
+    public String getName() {
+        return name;
+    }
+
+    public void setName(String name) {
+        this.name = name;
+    }
+
+    public List<LinkEntity> getLinks() {
+        return links;
+    }
+
+    public void setLinks(List<LinkEntity> links) {
+        this.links = links;
+    }
 }

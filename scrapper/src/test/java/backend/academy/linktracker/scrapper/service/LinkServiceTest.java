@@ -1,7 +1,11 @@
 package backend.academy.linktracker.scrapper.service;
 
-import static org.junit.jupiter.api.Assertions.*;
-import static org.mockito.Mockito.*;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.mockito.Mockito.any;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
 
 import backend.academy.linktracker.scrapper.dto.AddLinkRequest;
 import backend.academy.linktracker.scrapper.dto.LinkResponse;
@@ -11,13 +15,12 @@ import backend.academy.linktracker.scrapper.exception.LinkAlreadyExistsException
 import backend.academy.linktracker.scrapper.exception.LinkNotFoundException;
 import backend.academy.linktracker.scrapper.repository.ChatRepository;
 import backend.academy.linktracker.scrapper.repository.LinkRepository;
-import org.junit.jupiter.api.BeforeEach;
+import java.util.List;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
-import java.util.List;
 
 @ExtendWith(MockitoExtension.class)
 class LinkServiceTest {
@@ -55,8 +58,7 @@ class LinkServiceTest {
 
         AddLinkRequest request = new AddLinkRequest(URL, TAGS, List.of());
 
-        assertThrows(ChatNotFoundException.class,
-            () -> linkService.addLink(CHAT_ID, request));
+        assertThrows(ChatNotFoundException.class, () -> linkService.addLink(CHAT_ID, request));
 
         verify(linkRepository, never()).add(any(), any(), any());
     }
@@ -70,8 +72,7 @@ class LinkServiceTest {
 
         AddLinkRequest request = new AddLinkRequest(URL, TAGS, List.of());
 
-        assertThrows(LinkAlreadyExistsException.class,
-            () -> linkService.addLink(CHAT_ID, request));
+        assertThrows(LinkAlreadyExistsException.class, () -> linkService.addLink(CHAT_ID, request));
 
         verify(linkRepository, never()).add(any(), any(), any());
     }
@@ -97,8 +98,7 @@ class LinkServiceTest {
         when(linkRepository.getLinks(CHAT_ID)).thenReturn(List.of());
 
         RemoveLinkRequest request = new RemoveLinkRequest(URL);
-        assertThrows(LinkNotFoundException.class,
-            () -> linkService.removeLink(CHAT_ID, request));
+        assertThrows(LinkNotFoundException.class, () -> linkService.removeLink(CHAT_ID, request));
 
         verify(linkRepository, never()).remove(any(), any());
     }
@@ -108,17 +108,14 @@ class LinkServiceTest {
         when(chatRepository.exists(CHAT_ID)).thenReturn(false);
 
         RemoveLinkRequest request = new RemoveLinkRequest(URL);
-        assertThrows(ChatNotFoundException.class,
-            () -> linkService.removeLink(CHAT_ID, request));
+        assertThrows(ChatNotFoundException.class, () -> linkService.removeLink(CHAT_ID, request));
 
         verify(linkRepository, never()).remove(any(), any());
     }
 
     @Test
     void shouldListLinks() {
-        List<LinkResponse> expectedLinks = List.of(
-            new LinkResponse(1L, URL, TAGS, List.of())
-        );
+        List<LinkResponse> expectedLinks = List.of(new LinkResponse(1L, URL, TAGS, List.of()));
         when(linkRepository.getLinks(CHAT_ID)).thenReturn(expectedLinks);
 
         var response = linkService.listLinks(CHAT_ID);

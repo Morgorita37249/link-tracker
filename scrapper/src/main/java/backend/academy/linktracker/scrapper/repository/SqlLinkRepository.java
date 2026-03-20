@@ -31,22 +31,21 @@ public class SqlLinkRepository implements LinkRepository {
 
         jdbc.update(
                 connection -> {
-                    try (PreparedStatement ps = connection.prepareStatement(
+                    PreparedStatement ps = connection.prepareStatement(
                             "INSERT INTO links(url) VALUES (?) ON CONFLICT (url) DO UPDATE SET url = EXCLUDED.url RETURNING id",
-                            Statement.RETURN_GENERATED_KEYS)) {
-                        ps.setString(1, url);
-                        return ps;
-                    }
+                            Statement.RETURN_GENERATED_KEYS);
+                    ps.setString(1, url);
+                    return ps;
                 },
                 keyHolder);
 
         Long linkId = keyHolder.getKey().longValue();
 
         jdbc.update("""
-        INSERT INTO chat_link(chat_id, link_id)
-        VALUES (?, ?)
-        ON CONFLICT DO NOTHING
-    """, chatId, linkId);
+            INSERT INTO chat_link(chat_id, link_id)
+            VALUES (?, ?)
+            ON CONFLICT DO NOTHING
+        """, chatId, linkId);
 
         if (tags != null && !tags.isEmpty()) {
             saveTags(linkId, tags);
@@ -57,18 +56,18 @@ public class SqlLinkRepository implements LinkRepository {
     public List<LinkResponse> getLinks(Long chatId) {
         return jdbc.query(
                 """
-            SELECT l.id, l.url,
-                   COALESCE(
-                       (SELECT array_agg(t.name)
-                        FROM link_tags lt
-                        JOIN tags t ON lt.tag_id = t.id
-                        WHERE lt.link_id = l.id),
-                       ARRAY[]::text[]
-                   ) as tags
-            FROM links l
-            JOIN chat_link cl ON l.id = cl.link_id
-            WHERE cl.chat_id = ?
-        """,
+        SELECT l.id, l.url,
+               COALESCE(
+                   (SELECT array_agg(t.name)
+                    FROM link_tags lt
+                    JOIN tags t ON lt.tag_id = t.id
+                    WHERE lt.link_id = l.id),
+                   ARRAY[]::text[]
+               ) as tags
+        FROM links l
+        JOIN chat_link cl ON l.id = cl.link_id
+        WHERE cl.chat_id = ?
+    """,
                 (rs, rowNum) -> {
                     String[] tagsArray = (String[]) rs.getArray("tags").getArray();
                     return new LinkResponse(
@@ -124,27 +123,25 @@ public class SqlLinkRepository implements LinkRepository {
 
     private void saveTags(Long linkId, List<String> tags) {
         for (String tagName : tags) {
-
             KeyHolder tagKeyHolder = new GeneratedKeyHolder();
 
             jdbc.update(
                     connection -> {
-                        try (PreparedStatement ps = connection.prepareStatement(
+                        PreparedStatement ps = connection.prepareStatement(
                                 "INSERT INTO tags(name) VALUES (?) ON CONFLICT (name) DO UPDATE SET name = EXCLUDED.name RETURNING id",
-                                Statement.RETURN_GENERATED_KEYS)) {
-                            ps.setString(1, tagName);
-                            return ps;
-                        }
+                                Statement.RETURN_GENERATED_KEYS);
+                        ps.setString(1, tagName);
+                        return ps;
                     },
                     tagKeyHolder);
 
             Long tagId = tagKeyHolder.getKey().longValue();
 
             jdbc.update("""
-            INSERT INTO link_tags(link_id, tag_id)
-            VALUES (?, ?)
-            ON CONFLICT DO NOTHING
-        """, linkId, tagId);
+                INSERT INTO link_tags(link_id, tag_id)
+                VALUES (?, ?)
+                ON CONFLICT DO NOTHING
+            """, linkId, tagId);
         }
     }
 

@@ -59,7 +59,7 @@ class LinkUpdateServiceTest {
         when(parser.parse(url)).thenReturn(new GitHubLink("test", "repo"));
 
         GithubIssueResponse issue =
-                new GithubIssueResponse("title", "body", "2026-02-01T00:00:00Z", new GithubUser("user"));
+                new GithubIssueResponse("title", "body", "2026-02-01T00:00:00Z", new GithubUser("user"), null);
 
         when(githubClient.getIssues(any(), any())).thenReturn(List.of(issue));
 
@@ -80,7 +80,7 @@ class LinkUpdateServiceTest {
         when(parser.parse(url)).thenReturn(new GitHubLink("test", "repo"));
 
         GithubIssueResponse issue =
-                new GithubIssueResponse("title", "body", "2026-01-01T00:00:00Z", new GithubUser("user"));
+                new GithubIssueResponse("title", "body", "2026-01-01T00:00:00Z", new GithubUser("user"), null);
 
         when(githubClient.getIssues(any(), any())).thenReturn(List.of(issue));
 

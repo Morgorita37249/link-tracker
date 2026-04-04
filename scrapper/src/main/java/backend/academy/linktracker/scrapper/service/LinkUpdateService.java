@@ -84,13 +84,23 @@ public class LinkUpdateService {
         log.info("Current: {}, Last: {}", current, last);
 
         if (last == null || !last.equals(current)) {
-            sendUpdate(link,
-                "Новый Issue\n" +
-                    "Название: " + latest.title() + "\n" +
-                    "Автор: " + latest.user().login() + "\n" +
-                    "Время: " + formatTime(latest.created_at()) + "\n" +
-                    "Описание: " + preview(latest.body())
-            );
+            if (latest.pull_request() != null) {
+                sendUpdate(link,
+                    "Новый PR\n" +
+                        "Название: " + latest.title() + "\n" +
+                        "Автор: " + latest.user().login() + "\n" +
+                        "Время: " + formatTime(latest.created_at()) + "\n" +
+                        "Описание: " + preview(latest.body())
+                );
+            } else {
+                sendUpdate(link,
+                    "Новый Issue\n" +
+                        "Название: " + latest.title() + "\n" +
+                        "Автор: " + latest.user().login() + "\n" +
+                        "Время: " + formatTime(latest.created_at()) + "\n" +
+                        "Описание: " + preview(latest.body())
+                );
+            }
             log.info("CHANGE DETECTED for GitHub link: {}", link.url());
         }
 

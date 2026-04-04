@@ -4,6 +4,7 @@ public record GithubIssueResponse(
     String title,
     String body,
     String created_at,
-    GithubUser user
+    GithubUser user,
+    Object pull_request
 ) {}
 

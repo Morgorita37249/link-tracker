@@ -9,7 +9,6 @@ spring:
     username: ${SPRING_DATASOURCE_USERNAME:linktracker}
     password: ${SPRING_DATASOURCE_PASSWORD:linktracker}
     driver-class-name: org.postgresql.Driver
-
 app:
   stackoverflow:
     key: ${STACKOVERFLOW_KEY} # Use env variable. DO NOT KEEP TOKEN HERE
@@ -17,3 +16,5 @@ app:
   github:
     token: ${GITHUB_TOKEN} # Use env variable. DO NOT KEEP TOKEN HERE
 access-type: ${ACCESS_TYPE:ORM}
+bot:
+  url: ${BOT_URL:http://localhost:8080}

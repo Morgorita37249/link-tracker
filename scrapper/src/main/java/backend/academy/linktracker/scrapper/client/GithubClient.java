@@ -1,7 +1,9 @@
 package backend.academy.linktracker.scrapper.client;
 
-import backend.academy.linktracker.scrapper.dto.GithubRepoResponse;
+import backend.academy.linktracker.scrapper.dto.github.GithubIssueResponse;
 import backend.academy.linktracker.scrapper.properties.GithubProperties;
+import java.util.List;
+import org.springframework.core.ParameterizedTypeReference;
 import org.springframework.stereotype.Component;
 import org.springframework.web.client.RestClient;
 
@@ -17,12 +19,11 @@ public class GithubClient {
                 .build();
     }
 
-    public GithubRepoResponse getRepository(String owner, String repo) {
-
+    public List<GithubIssueResponse> getIssues(String owner, String repo) {
         return restClient
                 .get()
-                .uri("/repos/{owner}/{repo}", owner, repo)
+                .uri("/repos/{owner}/{repo}/issues", owner, repo)
                 .retrieve()
-                .body(GithubRepoResponse.class);
+                .body(new ParameterizedTypeReference<List<GithubIssueResponse>>() {});
     }
 }

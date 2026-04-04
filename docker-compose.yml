@@ -54,6 +54,7 @@ services:
       GITHUB_TOKEN: ${GITHUB_TOKEN}
       STACKOVERFLOW_KEY: ${STACKOVERFLOW_KEY}
       STACKOVERFLOW_ACCESS_TOKEN: ${STACKOVERFLOW_ACCESS_TOKEN}
+      BOT_URL: http://bot:8080
     ports:
       - "8081:8081"
     networks:

@@ -13,6 +13,10 @@ import backend.academy.linktracker.scrapper.repository.LinkRepository;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
+import java.time.Instant;
+import java.time.OffsetDateTime;
+import java.time.ZoneId;
+import java.time.format.DateTimeFormatter;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
@@ -84,12 +88,21 @@ public class LinkUpdateService {
                 "Новый Issue\n" +
                     "Название: " + latest.title() + "\n" +
                     "Автор: " + latest.user().login() + "\n" +
+                    "Время: " + formatTime(latest.created_at()) + "\n" +
                     "Описание: " + preview(latest.body())
             );
             log.info("CHANGE DETECTED for GitHub link: {}", link.url());
         }
 
         lastUpdates.put(link.url(), current);
+    }
+
+    private String formatTime(String isoTime) {
+        if (isoTime == null) return "";
+
+        OffsetDateTime dateTime = OffsetDateTime.parse(isoTime);
+
+        return dateTime.format(DateTimeFormatter.ofPattern("dd.MM.yyyy HH:mm"));
     }
 
     private void handleStackOverflow(LinkResponse link, StackOverflowLink soLink) {
@@ -109,12 +122,19 @@ public class LinkUpdateService {
             sendUpdate(link,
                 "Новый ответ\n" +
                     "Автор: " + latest.owner().display_name() + "\n" +
+                    "Время: " + formatUnixTime(latest.creation_date()) + "\n" +
                     "Ответ: " + preview(latest.body())
             );
             log.info("CHANGE DETECTED for StackOverflow link: {}", link.url());
         }
 
         lastUpdates.put(link.url(), current);
+    }
+
+    private String formatUnixTime(long timestamp) {
+        return Instant.ofEpochSecond(timestamp)
+            .atZone(ZoneId.systemDefault())
+            .format(DateTimeFormatter.ofPattern("dd.MM.yyyy HH:mm"));
     }
 
     private String preview(String text) {

@@ -10,17 +10,21 @@ import backend.academy.linktracker.scrapper.linkparser.LinkParserService;
 import backend.academy.linktracker.scrapper.linkparser.ParsedLink;
 import backend.academy.linktracker.scrapper.linkparser.StackOverflowLink;
 import backend.academy.linktracker.scrapper.repository.LinkRepository;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
-import org.springframework.beans.factory.annotation.Value;
-import org.springframework.stereotype.Service;
 import java.time.Instant;
 import java.time.OffsetDateTime;
 import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.stereotype.Service;
 
 @Service
 public class LinkUpdateService {
@@ -48,6 +52,9 @@ public class LinkUpdateService {
     @Value("${app.batch-size:100}")
     private int batchSize = 100;
 
+    @Value("${app.threads:4}")
+    private int threads = 4;
+
     private final Map<String, String> lastUpdates = new ConcurrentHashMap<>();
 
     public void processUpdates() {
@@ -61,16 +68,73 @@ public class LinkUpdateService {
     }
 
     private void processBatch(List<LinkResponse> batch) {
-        for (LinkResponse link : batch) {
-            log.info("Checking link: {}", link.url());
+        try (ExecutorService executor = Executors.newFixedThreadPool(threads)){
+            Map<String, List<Long>> failedLinks = new ConcurrentHashMap<>();
+            List<Future<?>> futures = new ArrayList<>();
+
+            int chunkSize = (int) Math.ceil((double) batch.size() / threads);
+
+            for (int i = 0; i < batch.size(); i += chunkSize) {
+                List<LinkResponse> chunk =
+                    batch.subList(i, Math.min(i + chunkSize, batch.size()));
+
+                futures.add(executor.submit(() -> {
+                    for (LinkResponse link : chunk) {
+                        try {
+                            checkLinkForUpdates(link);
+                        } catch (Exception e) {
+                            log.error("Error checking link: {}", link.url(), e);
+                            List<Long> chats = linkRepository.findChatsByUrl(link.url());
+
+                            if (!chats.isEmpty()) {
+                                failedLinks.put(link.url(), chats);
+                            }
+                        }
+                    }
+                }));
+            }
+
+            for (Future<?> future : futures) {
+                try {
+                    future.get();
+                } catch (Exception e) {
+                    log.error("Thread execution failed", e);
+                }
+            }
+            executor.shutdown();
+            if (!failedLinks.isEmpty()) {
+                sendErrorReport(failedLinks);
+            }
+        }
+
+    }
+
+    private void sendErrorReport(Map<String, List<Long>> failedLinks) {
+
+        for (Map.Entry<String, List<Long>> entry : failedLinks.entrySet()) {
+
+            String url = entry.getKey();
+            List<Long> chatIds = entry.getValue();
+
+            String message =
+                "Ошибка при обработке ссылки:\n" +
+                    url;
+
+            LinkUpdate update = new LinkUpdate(
+                0L,
+                url,
+                message,
+                chatIds
+            );
+
             try {
-                checkLinkForUpdates(link);
+                botClient.sendUpdate(update);
+                log.info("Sent error report for {}", url);
             } catch (Exception e) {
-                log.error("Error checking link: {}", link.url(), e);
+                log.error("Failed to send error report", e);
             }
         }
     }
-
 
     private void checkLinkForUpdates(LinkResponse link) {
         ParsedLink parsed = parser.parse(link.url());

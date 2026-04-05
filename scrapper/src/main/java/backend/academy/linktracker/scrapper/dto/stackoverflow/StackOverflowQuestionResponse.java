@@ -2,6 +2,4 @@ package backend.academy.linktracker.scrapper.dto.stackoverflow;
 
 import java.util.List;
 
-public record StackOverflowQuestionResponse(
-    List<Question> items
-) {}
+public record StackOverflowQuestionResponse(List<Question> items) {}

@@ -1,5 +1,3 @@
 package backend.academy.linktracker.scrapper.dto.stackoverflow;
 
-public record Question(
-    String title
-) {}
+public record Question(String title) {}

@@ -13,7 +13,6 @@ public class StackOverflowClient {
     public StackOverflowClient(RestClient.Builder builder) {
 
         this.restClient = builder.baseUrl("https://api.stackexchange.com/2.3").build();
-
     }
 
     public StackOverflowAnswersResponse getAnswers(Long questionId) {
@@ -30,13 +29,12 @@ public class StackOverflowClient {
 
     public StackOverflowQuestionResponse getQuestion(Long questionId) {
         return restClient
-            .get()
-            .uri(uriBuilder -> uriBuilder
-                .path("/questions/{id}")
-                .queryParam("site", "stackoverflow")
-                .build(questionId))
-            .retrieve()
-            .body(StackOverflowQuestionResponse.class);
+                .get()
+                .uri(uriBuilder -> uriBuilder
+                        .path("/questions/{id}")
+                        .queryParam("site", "stackoverflow")
+                        .build(questionId))
+                .retrieve()
+                .body(StackOverflowQuestionResponse.class);
     }
-
 }

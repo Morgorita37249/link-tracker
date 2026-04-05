@@ -158,7 +158,7 @@ public class LinkUpdateService {
                                 + latest.title() + "\n" + "Автор: "
                                 + latest.user().login() + "\n" + "Время: "
                                 + formatTime(latest.created_at()) + "\n" + "Описание: "
-                                + preview(latest.body())+ "...");
+                                + preview(latest.body()) + "...");
             } else {
                 sendUpdate(
                         link,
@@ -166,7 +166,7 @@ public class LinkUpdateService {
                                 + latest.title() + "\n" + "Автор: "
                                 + latest.user().login() + "\n" + "Время: "
                                 + formatTime(latest.created_at()) + "\n" + "Описание: "
-                                + preview(latest.body())+ "...");
+                                + preview(latest.body()) + "...");
             }
             log.info("CHANGE DETECTED for GitHub link: {}", link.url());
         }
@@ -208,7 +208,7 @@ public class LinkUpdateService {
                             + questionTitle + "\n" + "Автор: "
                             + latest.owner().display_name() + "\n" + "Время: "
                             + formatUnixTime(latest.creation_date()) + "\n" + "Ответ: "
-                            + preview(latest.body())+ "...");
+                            + preview(latest.body()) + "...");
             log.info("CHANGE DETECTED for StackOverflow link: {}", link.url());
         }
 
@@ -223,12 +223,11 @@ public class LinkUpdateService {
 
     private String preview(String text) {
         if (text == null) return "";
-        String clean = stripHtml(text)
-            .replaceAll("\\s+", " ")
-            .trim();
+        String clean = stripHtml(text).replaceAll("\\s+", " ").trim();
 
         return clean.length() > 200 ? clean.substring(0, 200) : clean;
     }
+
     private String stripHtml(String input) {
         if (input == null || input.isEmpty()) return "";
 
@@ -251,6 +250,7 @@ public class LinkUpdateService {
 
         return result.toString();
     }
+
     private void sendUpdate(LinkResponse link, String description) {
 
         List<Long> chatIds = linkRepository.findChatsByUrl(link.url());
@@ -268,6 +268,4 @@ public class LinkUpdateService {
             log.error("Failed to send update to bot", e);
         }
     }
-
-
 }

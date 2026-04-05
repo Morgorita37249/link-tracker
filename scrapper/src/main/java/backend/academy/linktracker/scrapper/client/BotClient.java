@@ -10,16 +10,11 @@ public class BotClient {
 
     private final RestClient restClient;
 
-    public BotClient(RestClient.Builder builder,
-                     @Value("${bot.url}") String botUrl) {
+    public BotClient(RestClient.Builder builder, @Value("${bot.url}") String botUrl) {
         this.restClient = builder.baseUrl(botUrl).build();
     }
 
     public void sendUpdate(LinkUpdate update) {
-        restClient.post()
-            .uri("/updates")
-            .body(update)
-            .retrieve()
-            .toBodilessEntity();
+        restClient.post().uri("/updates").body(update).retrieve().toBodilessEntity();
     }
 }

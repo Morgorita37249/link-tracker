@@ -2,7 +2,6 @@ package backend.academy.linktracker.scrapper.service;
 
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
@@ -104,11 +103,7 @@ class LinkUpdateServiceTest {
 
         when(parser.parse(url)).thenReturn(new StackOverflowLink(1L));
 
-        var answer = new Answer(
-            "body",
-            2L,
-            new Owner("user")
-        );
+        var answer = new Answer("body", 2L, new Owner("user"));
 
         var response = new StackOverflowAnswersResponse(List.of(answer));
 
@@ -130,11 +125,7 @@ class LinkUpdateServiceTest {
 
         when(parser.parse(url)).thenReturn(new StackOverflowLink(1L));
 
-        var answer = new Answer(
-            "body",
-            2L,
-            new Owner("user")
-        );
+        var answer = new Answer("body", 2L, new Owner("user"));
 
         var response = new StackOverflowAnswersResponse(List.of(answer));
 
@@ -162,7 +153,7 @@ class LinkUpdateServiceTest {
         when(parser.parse(url2)).thenReturn(new GitHubLink("test", "repo2"));
 
         GithubIssueResponse issue =
-            new GithubIssueResponse("title", "body", "2026-02-01T00:00:00Z", new GithubUser("user"), null);
+                new GithubIssueResponse("title", "body", "2026-02-01T00:00:00Z", new GithubUser("user"), null);
 
         when(githubClient.getIssues(any(), any())).thenReturn(List.of(issue));
 
@@ -187,7 +178,7 @@ class LinkUpdateServiceTest {
         when(parser.parse(goodUrl)).thenReturn(new GitHubLink("good", "repo"));
 
         GithubIssueResponse issue =
-            new GithubIssueResponse("title", "body", "2026-02-01T00:00:00Z", new GithubUser("user"), null);
+                new GithubIssueResponse("title", "body", "2026-02-01T00:00:00Z", new GithubUser("user"), null);
 
         when(githubClient.getIssues(any(), any())).thenReturn(List.of(issue));
 
@@ -199,15 +190,15 @@ class LinkUpdateServiceTest {
 
         List<LinkUpdate> updates = captor.getAllValues();
 
-        boolean hasNormalUpdate = updates.stream()
-            .anyMatch(u -> u.description().contains("Новый Issue"));
+        boolean hasNormalUpdate = updates.stream().anyMatch(u -> u.description().contains("Новый Issue"));
 
-        boolean hasErrorReport = updates.stream()
-            .anyMatch(u -> u.description().contains("Ошибка при обработке ссылки"));
+        boolean hasErrorReport =
+                updates.stream().anyMatch(u -> u.description().contains("Ошибка при обработке ссылки"));
 
         assertTrue(hasNormalUpdate);
         assertTrue(hasErrorReport);
     }
+
     @Test
     void shouldProcessAllLinks_withMultithreading() {
         String url1 = "https://github.com/test/repo1";
@@ -215,10 +206,9 @@ class LinkUpdateServiceTest {
         String url3 = "https://github.com/test/repo3";
 
         List<LinkResponse> links = List.of(
-            new LinkResponse(1L, url1, List.of(), List.of()),
-            new LinkResponse(2L, url2, List.of(), List.of()),
-            new LinkResponse(3L, url3, List.of(), List.of())
-        );
+                new LinkResponse(1L, url1, List.of(), List.of()),
+                new LinkResponse(2L, url2, List.of(), List.of()),
+                new LinkResponse(3L, url3, List.of(), List.of()));
 
         when(linkRepository.getAllLinks()).thenReturn(links);
         when(linkRepository.findChatsByUrl(any())).thenReturn(List.of(123L));
@@ -226,7 +216,7 @@ class LinkUpdateServiceTest {
         when(parser.parse(any())).thenReturn(new GitHubLink("test", "repo"));
 
         GithubIssueResponse issue =
-            new GithubIssueResponse("title", "body", "2026-02-01T00:00:00Z", new GithubUser("user"), null);
+                new GithubIssueResponse("title", "body", "2026-02-01T00:00:00Z", new GithubUser("user"), null);
 
         when(githubClient.getIssues(any(), any())).thenReturn(List.of(issue));
 
@@ -234,6 +224,7 @@ class LinkUpdateServiceTest {
 
         verify(botClient, times(3)).sendUpdate(any());
     }
+
     @Test
     void shouldSendErrorOnlyToSubscribedChats() {
         String url = "https://bad-link";
@@ -249,5 +240,4 @@ class LinkUpdateServiceTest {
 
         verify(botClient).sendUpdate(any());
     }
-
 }

@@ -10,8 +10,8 @@ import backend.academy.linktracker.scrapper.client.StackOverflowClient;
 import backend.academy.linktracker.scrapper.repository.LinkRepository;
 import backend.academy.linktracker.scrapper.service.LinkUpdateScheduler;
 import backend.academy.linktracker.scrapper.service.LinkUpdateService;
-import org.junit.jupiter.api.Test;
 import java.util.List;
+import org.junit.jupiter.api.Test;
 
 class LinkUpdateSchedulerTest {
 
@@ -38,9 +38,7 @@ class LinkUpdateSchedulerTest {
 
         when(repo.getAllLinks()).thenReturn(List.of());
 
-        LinkUpdateService service = new LinkUpdateService(
-            repo, parser, github, stack, bot
-        );
+        LinkUpdateService service = new LinkUpdateService(repo, parser, github, stack, bot);
 
         service.processUpdates();
 

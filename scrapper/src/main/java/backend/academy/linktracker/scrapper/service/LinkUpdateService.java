@@ -12,6 +12,7 @@ import backend.academy.linktracker.scrapper.linkparser.StackOverflowLink;
 import backend.academy.linktracker.scrapper.repository.LinkRepository;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import java.time.Instant;
 import java.time.OffsetDateTime;
@@ -31,13 +32,36 @@ public class LinkUpdateService {
     private final StackOverflowClient stackOverflowClient;
     private final BotClient botClient;
 
+    public LinkUpdateService(
+        LinkRepository linkRepository,
+        LinkParserService parser,
+        GithubClient githubClient,
+        StackOverflowClient stackOverflowClient,
+        BotClient botClient) {
+        this.linkRepository = linkRepository;
+        this.parser = parser;
+        this.githubClient = githubClient;
+        this.stackOverflowClient = stackOverflowClient;
+        this.botClient = botClient;
+    }
+
+    @Value("${app.batch-size:100}")
+    private int batchSize = 100;
+
     private final Map<String, String> lastUpdates = new ConcurrentHashMap<>();
 
     public void processUpdates() {
 
         List<LinkResponse> links = linkRepository.getAllLinks();
         log.info("Start checking links. Total: {}", links.size());
-        for (LinkResponse link : links) {
+        for (int i = 0; i < links.size(); i += batchSize) {
+            List<LinkResponse> batch = links.subList(i, Math.min(i + batchSize, links.size()));
+            processBatch(batch);
+        }
+    }
+
+    private void processBatch(List<LinkResponse> batch) {
+        for (LinkResponse link : batch) {
             log.info("Checking link: {}", link.url());
             try {
                 checkLinkForUpdates(link);
@@ -47,18 +71,6 @@ public class LinkUpdateService {
         }
     }
 
-    public LinkUpdateService(
-            LinkRepository linkRepository,
-            LinkParserService parser,
-            GithubClient githubClient,
-            StackOverflowClient stackOverflowClient,
-            BotClient botClient) {
-        this.linkRepository = linkRepository;
-        this.parser = parser;
-        this.githubClient = githubClient;
-        this.stackOverflowClient = stackOverflowClient;
-        this.botClient = botClient;
-    }
 
     private void checkLinkForUpdates(LinkResponse link) {
         ParsedLink parsed = parser.parse(link.url());
@@ -85,21 +97,21 @@ public class LinkUpdateService {
 
         if (last == null || !last.equals(current)) {
             if (latest.pull_request() != null) {
-                sendUpdate(link,
-                    "Новый PR\n" +
-                        "Название: " + latest.title() + "\n" +
-                        "Автор: " + latest.user().login() + "\n" +
-                        "Время: " + formatTime(latest.created_at()) + "\n" +
-                        "Описание: " + preview(latest.body())
-                );
+                sendUpdate(
+                        link,
+                        "Новый PR\n" + "Название: "
+                                + latest.title() + "\n" + "Автор: "
+                                + latest.user().login() + "\n" + "Время: "
+                                + formatTime(latest.created_at()) + "\n" + "Описание: "
+                                + preview(latest.body()));
             } else {
-                sendUpdate(link,
-                    "Новый Issue\n" +
-                        "Название: " + latest.title() + "\n" +
-                        "Автор: " + latest.user().login() + "\n" +
-                        "Время: " + formatTime(latest.created_at()) + "\n" +
-                        "Описание: " + preview(latest.body())
-                );
+                sendUpdate(
+                        link,
+                        "Новый Issue\n" + "Название: "
+                                + latest.title() + "\n" + "Автор: "
+                                + latest.user().login() + "\n" + "Время: "
+                                + formatTime(latest.created_at()) + "\n" + "Описание: "
+                                + preview(latest.body()));
             }
             log.info("CHANGE DETECTED for GitHub link: {}", link.url());
         }
@@ -129,12 +141,12 @@ public class LinkUpdateService {
         log.info("Current: {}, Last: {}", current, last);
 
         if (last == null || !last.equals(current)) {
-            sendUpdate(link,
-                "Новый ответ\n" +
-                    "Автор: " + latest.owner().display_name() + "\n" +
-                    "Время: " + formatUnixTime(latest.creation_date()) + "\n" +
-                    "Ответ: " + preview(latest.body())
-            );
+            sendUpdate(
+                    link,
+                    "Новый ответ\n" + "Автор: "
+                            + latest.owner().display_name() + "\n" + "Время: "
+                            + formatUnixTime(latest.creation_date()) + "\n" + "Ответ: "
+                            + preview(latest.body()));
             log.info("CHANGE DETECTED for StackOverflow link: {}", link.url());
         }
 
@@ -143,8 +155,8 @@ public class LinkUpdateService {
 
     private String formatUnixTime(long timestamp) {
         return Instant.ofEpochSecond(timestamp)
-            .atZone(ZoneId.systemDefault())
-            .format(DateTimeFormatter.ofPattern("dd.MM.yyyy HH:mm"));
+                .atZone(ZoneId.systemDefault())
+                .format(DateTimeFormatter.ofPattern("dd.MM.yyyy HH:mm"));
     }
 
     private String preview(String text) {

@@ -142,4 +142,54 @@ class LinkUpdateServiceTest {
 
         verify(botClient, times(1)).sendUpdate(any());
     }
+
+    @Test
+    void shouldProcessAllLinks_inBatches() {
+        String url1 = "https://github.com/test/repo1";
+        String url2 = "https://github.com/test/repo2";
+
+        LinkResponse link1 = new LinkResponse(1L, url1, List.of(), List.of());
+        LinkResponse link2 = new LinkResponse(2L, url2, List.of(), List.of());
+
+        when(linkRepository.getAllLinks()).thenReturn(List.of(link1, link2));
+
+        when(linkRepository.findChatsByUrl(any())).thenReturn(List.of(123L));
+
+        when(parser.parse(url1)).thenReturn(new GitHubLink("test", "repo1"));
+        when(parser.parse(url2)).thenReturn(new GitHubLink("test", "repo2"));
+
+        GithubIssueResponse issue =
+            new GithubIssueResponse("title", "body", "2026-02-01T00:00:00Z", new GithubUser("user"), null);
+
+        when(githubClient.getIssues(any(), any())).thenReturn(List.of(issue));
+
+        service.processUpdates();
+
+        verify(botClient, times(2)).sendUpdate(any());
+    }
+
+    @Test
+    void shouldContinueProcessing_whenOneLinkFails() {
+        String badUrl = "https://github.com/bad/repo";
+        String goodUrl = "https://github.com/good/repo";
+
+        LinkResponse badLink = new LinkResponse(1L, badUrl, List.of(), List.of());
+        LinkResponse goodLink = new LinkResponse(2L, goodUrl, List.of(), List.of());
+
+        when(linkRepository.getAllLinks()).thenReturn(List.of(badLink, goodLink));
+
+        when(linkRepository.findChatsByUrl(any())).thenReturn(List.of(123L));
+
+        when(parser.parse(badUrl)).thenThrow(new RuntimeException("fail"));
+        when(parser.parse(goodUrl)).thenReturn(new GitHubLink("good", "repo"));
+
+        GithubIssueResponse issue =
+            new GithubIssueResponse("title", "body", "2026-02-01T00:00:00Z", new GithubUser("user"), null);
+
+        when(githubClient.getIssues(any(), any())).thenReturn(List.of(issue));
+
+        service.processUpdates();
+
+        verify(botClient, times(1)).sendUpdate(any());
+    }
 }

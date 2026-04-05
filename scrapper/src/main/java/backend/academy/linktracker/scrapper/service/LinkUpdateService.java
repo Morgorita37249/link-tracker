@@ -37,11 +37,11 @@ public class LinkUpdateService {
     private final BotClient botClient;
 
     public LinkUpdateService(
-        LinkRepository linkRepository,
-        LinkParserService parser,
-        GithubClient githubClient,
-        StackOverflowClient stackOverflowClient,
-        BotClient botClient) {
+            LinkRepository linkRepository,
+            LinkParserService parser,
+            GithubClient githubClient,
+            StackOverflowClient stackOverflowClient,
+            BotClient botClient) {
         this.linkRepository = linkRepository;
         this.parser = parser;
         this.githubClient = githubClient;
@@ -68,15 +68,14 @@ public class LinkUpdateService {
     }
 
     private void processBatch(List<LinkResponse> batch) {
-        try (ExecutorService executor = Executors.newFixedThreadPool(threads)){
+        try (ExecutorService executor = Executors.newFixedThreadPool(threads)) {
             Map<String, List<Long>> failedLinks = new ConcurrentHashMap<>();
             List<Future<?>> futures = new ArrayList<>();
 
             int chunkSize = (int) Math.ceil((double) batch.size() / threads);
 
             for (int i = 0; i < batch.size(); i += chunkSize) {
-                List<LinkResponse> chunk =
-                    batch.subList(i, Math.min(i + chunkSize, batch.size()));
+                List<LinkResponse> chunk = batch.subList(i, Math.min(i + chunkSize, batch.size()));
 
                 futures.add(executor.submit(() -> {
                     for (LinkResponse link : chunk) {
@@ -106,7 +105,6 @@ public class LinkUpdateService {
                 sendErrorReport(failedLinks);
             }
         }
-
     }
 
     private void sendErrorReport(Map<String, List<Long>> failedLinks) {
@@ -116,16 +114,9 @@ public class LinkUpdateService {
             String url = entry.getKey();
             List<Long> chatIds = entry.getValue();
 
-            String message =
-                "Ошибка при обработке ссылки:\n" +
-                    url;
+            String message = "Ошибка при обработке ссылки:\n" + url;
 
-            LinkUpdate update = new LinkUpdate(
-                0L,
-                url,
-                message,
-                chatIds
-            );
+            LinkUpdate update = new LinkUpdate(0L, url, message, chatIds);
 
             try {
                 botClient.sendUpdate(update);
@@ -167,7 +158,7 @@ public class LinkUpdateService {
                                 + latest.title() + "\n" + "Автор: "
                                 + latest.user().login() + "\n" + "Время: "
                                 + formatTime(latest.created_at()) + "\n" + "Описание: "
-                                + preview(latest.body()));
+                                + preview(latest.body())+ "...");
             } else {
                 sendUpdate(
                         link,
@@ -175,7 +166,7 @@ public class LinkUpdateService {
                                 + latest.title() + "\n" + "Автор: "
                                 + latest.user().login() + "\n" + "Время: "
                                 + formatTime(latest.created_at()) + "\n" + "Описание: "
-                                + preview(latest.body()));
+                                + preview(latest.body())+ "...");
             }
             log.info("CHANGE DETECTED for GitHub link: {}", link.url());
         }
@@ -198,6 +189,12 @@ public class LinkUpdateService {
         if (response == null || response.items().isEmpty()) return;
 
         var latest = response.items().getFirst();
+        var questionResponse = stackOverflowClient.getQuestion(soLink.questionId());
+        String questionTitle = "";
+
+        if (questionResponse != null && !questionResponse.items().isEmpty()) {
+            questionTitle = questionResponse.items().getFirst().title();
+        }
 
         String current = String.valueOf(latest.creation_date());
         String last = lastUpdates.get(link.url());
@@ -207,10 +204,11 @@ public class LinkUpdateService {
         if (last == null || !last.equals(current)) {
             sendUpdate(
                     link,
-                    "Новый ответ\n" + "Автор: "
+                    "Новый ответ\n" + "Вопрос: "
+                            + questionTitle + "\n" + "Автор: "
                             + latest.owner().display_name() + "\n" + "Время: "
                             + formatUnixTime(latest.creation_date()) + "\n" + "Ответ: "
-                            + preview(latest.body()));
+                            + preview(latest.body())+ "...");
             log.info("CHANGE DETECTED for StackOverflow link: {}", link.url());
         }
 
@@ -225,9 +223,34 @@ public class LinkUpdateService {
 
     private String preview(String text) {
         if (text == null) return "";
-        return text.length() > 200 ? text.substring(0, 200) : text;
-    }
+        String clean = stripHtml(text)
+            .replaceAll("\\s+", " ")
+            .trim();
 
+        return clean.length() > 200 ? clean.substring(0, 200) : clean;
+    }
+    private String stripHtml(String input) {
+        if (input == null || input.isEmpty()) return "";
+
+        StringBuilder result = new StringBuilder();
+        boolean insideTag = false;
+
+        for (char c : input.toCharArray()) {
+            if (c == '<') {
+                insideTag = true;
+                continue;
+            }
+            if (c == '>') {
+                insideTag = false;
+                continue;
+            }
+            if (!insideTag) {
+                result.append(c);
+            }
+        }
+
+        return result.toString();
+    }
     private void sendUpdate(LinkResponse link, String description) {
 
         List<Long> chatIds = linkRepository.findChatsByUrl(link.url());
@@ -245,4 +268,6 @@ public class LinkUpdateService {
             log.error("Failed to send update to bot", e);
         }
     }
+
+
 }

@@ -23,10 +23,7 @@ public class KafkaLinkUpdateConsumer {
         this.objectMapper = new ObjectMapper();
     }
 
-    @KafkaListener(
-            topics = "${app.kafka.topic.link-updates:link-updates-topic}",
-            groupId = "bot-group",
-            containerFactory = "kafkaListenerContainerFactory")
+    @KafkaListener(topics = "${app.kafka.topic.link-updates:link-updates-topic}", groupId = "bot-group")
     public void consume(String messageJson) throws JsonProcessingException {
         log.info("Processing message: {}", messageJson);
 

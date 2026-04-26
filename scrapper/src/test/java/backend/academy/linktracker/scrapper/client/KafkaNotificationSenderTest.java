@@ -1,6 +1,5 @@
 package backend.academy.linktracker.scrapper.client;
 
-
 import static org.assertj.core.api.Assertions.assertThatCode;
 
 import backend.academy.linktracker.scrapper.dto.LinkUpdate;
@@ -34,8 +33,8 @@ class KafkaNotificationSenderTest {
             LinkUpdate update = new LinkUpdate(1L, "https://test.com", "Test", List.of(123L));
             String json = new ObjectMapper().writeValueAsString(update);
 
-            ProducerRecord<String, String> record = new ProducerRecord<>("link-updates-topic",
-                String.valueOf(update.id()), json);
+            ProducerRecord<String, String> record =
+                    new ProducerRecord<>("link-updates-topic", String.valueOf(update.id()), json);
 
             assertThatCode(() -> producer.send(record).get()).doesNotThrowAnyException();
         } catch (Exception e) {

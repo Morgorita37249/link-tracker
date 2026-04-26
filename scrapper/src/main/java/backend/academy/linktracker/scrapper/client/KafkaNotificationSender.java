@@ -19,8 +19,8 @@ public class KafkaNotificationSender implements NotificationSender {
     private static final Logger log = LoggerFactory.getLogger(KafkaNotificationSender.class);
 
     public KafkaNotificationSender(
-        KafkaTemplate<String, String> kafkaTemplate,
-        @Value("${app.kafka.topic.link-updates:link-updates-topic}") String topic) {
+            KafkaTemplate<String, String> kafkaTemplate,
+            @Value("${app.kafka.topic.link-updates:link-updates-topic}") String topic) {
         this.kafkaTemplate = kafkaTemplate;
         this.topic = topic;
         this.objectMapper = new ObjectMapper();
@@ -31,16 +31,16 @@ public class KafkaNotificationSender implements NotificationSender {
         try {
             String json = objectMapper.writeValueAsString(update);
 
-            kafkaTemplate.send(topic, String.valueOf(update.id()), json)
-                .whenComplete((result, ex) -> {
-                    if (ex != null) {
-                        log.error("Failed to send update to Kafka: {}", update.id(), ex);
-                    } else {
-                        log.debug("Successfully sent update: {}, offset: {}",
+            kafkaTemplate.send(topic, String.valueOf(update.id()), json).whenComplete((result, ex) -> {
+                if (ex != null) {
+                    log.error("Failed to send update to Kafka: {}", update.id(), ex);
+                } else {
+                    log.debug(
+                            "Successfully sent update: {}, offset: {}",
                             update.id(),
                             result.getRecordMetadata().offset());
-                    }
-                });
+                }
+            });
         } catch (Exception e) {
             log.error("Failed to serialize update: {}", update.id(), e);
         }

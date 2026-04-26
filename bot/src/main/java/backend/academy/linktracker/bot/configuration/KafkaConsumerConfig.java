@@ -35,33 +35,24 @@ public class KafkaConsumerConfig {
         props.put(ConsumerConfig.KEY_DESERIALIZER_CLASS_CONFIG, StringDeserializer.class);
         props.put(ConsumerConfig.VALUE_DESERIALIZER_CLASS_CONFIG, StringDeserializer.class);
         props.put(ConsumerConfig.AUTO_OFFSET_RESET_CONFIG, "earliest");
-        props.put(ConsumerConfig.ENABLE_AUTO_COMMIT_CONFIG, false);  // Ручное подтверждение
+        props.put(ConsumerConfig.ENABLE_AUTO_COMMIT_CONFIG, false);
 
         return new DefaultKafkaConsumerFactory<>(props);
     }
 
     @Bean
-    public ConcurrentKafkaListenerContainerFactory<String, String>
-    kafkaListenerContainerFactory(KafkaTemplate<String, String> kafkaTemplate) {
+    public ConcurrentKafkaListenerContainerFactory<String, String> kafkaListenerContainerFactory(
+            KafkaTemplate<String, String> kafkaTemplate) {
         ConcurrentKafkaListenerContainerFactory<String, String> factory =
-            new ConcurrentKafkaListenerContainerFactory<>();
+                new ConcurrentKafkaListenerContainerFactory<>();
         factory.setConsumerFactory(consumerFactory());
 
-        DeadLetterPublishingRecoverer recoverer = new DeadLetterPublishingRecoverer(
-            kafkaTemplate,
-            (record, exception) -> {
-                // Отправляем в топик с суффиксом .DLT
-                return new org.apache.kafka.common.TopicPartition(
-                    record.topic() + ".dlt",
-                    record.partition()
-                );
-            }
-        );
+        DeadLetterPublishingRecoverer recoverer =
+                new DeadLetterPublishingRecoverer(kafkaTemplate, (record, exception) -> {
+                    return new org.apache.kafka.common.TopicPartition(record.topic() + ".dlt", record.partition());
+                });
 
-        DefaultErrorHandler errorHandler = new DefaultErrorHandler(
-            recoverer,
-            new FixedBackOff(backoffMs, maxAttempts)
-        );
+        DefaultErrorHandler errorHandler = new DefaultErrorHandler(recoverer, new FixedBackOff(backoffMs, maxAttempts));
 
         errorHandler.addNotRetryableExceptions(com.fasterxml.jackson.core.JacksonException.class);
         errorHandler.addNotRetryableExceptions(IllegalArgumentException.class);

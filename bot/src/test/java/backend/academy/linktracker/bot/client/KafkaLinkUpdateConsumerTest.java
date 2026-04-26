@@ -1,6 +1,7 @@
 package backend.academy.linktracker.bot.client;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.Mockito.anyLong;
 import static org.mockito.Mockito.anyString;
 import static org.mockito.Mockito.eq;
@@ -45,10 +46,22 @@ class KafkaLinkUpdateConsumerTest {
     }
 
     @Test
-    void shouldHandleInvalidJson() throws JsonProcessingException {
+    void shouldThrowExceptionForInvalidJson() {
         String invalidJson = "{invalid json}";
 
-        consumer.consume(invalidJson);
+        assertThatThrownBy(() -> consumer.consume(invalidJson)).isInstanceOf(JsonProcessingException.class);
+
+        verify(botService, never()).sendMessage(anyLong(), anyString());
+    }
+
+    @Test
+    void shouldThrowExceptionForNullId() throws Exception {
+        LinkUpdate update = new LinkUpdate(null, "https://test.com", "Test", List.of(123L));
+        String json = objectMapper.writeValueAsString(update);
+
+        assertThatThrownBy(() -> consumer.consume(json))
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessageContaining("Invalid id");
 
         verify(botService, never()).sendMessage(anyLong(), anyString());
     }

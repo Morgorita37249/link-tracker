@@ -1,6 +1,5 @@
 package backend.academy.linktracker.scrapper.client;
 
-
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.any;
 import static org.mockito.Mockito.doThrow;

@@ -26,5 +26,6 @@ public class HttpNotificationSender implements NotificationSender {
             throw new RuntimeException("Failed to send update to bot", e);
         }
     }
+
     private static final Logger log = LoggerFactory.getLogger(HttpNotificationSender.class);
 }

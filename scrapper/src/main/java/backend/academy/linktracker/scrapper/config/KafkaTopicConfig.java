@@ -16,10 +16,10 @@ public class KafkaTopicConfig {
     @Bean
     public NewTopic linkUpdatesTopic() {
         return TopicBuilder.name(topicName)
-            .partitions(3)
-            .replicas(2)
-            .config(TopicConfig.RETENTION_MS_CONFIG, "604800000")
-            .config(TopicConfig.MIN_IN_SYNC_REPLICAS_CONFIG, "2")
-            .build();
+                .partitions(3)
+                .replicas(2)
+                .config(TopicConfig.RETENTION_MS_CONFIG, "604800000")
+                .config(TopicConfig.MIN_IN_SYNC_REPLICAS_CONFIG, "2")
+                .build();
     }
 }

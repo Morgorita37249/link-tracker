@@ -29,11 +29,12 @@ import org.testcontainers.junit.jupiter.Testcontainers;
 import org.testcontainers.utility.DockerImageName;
 
 @Testcontainers
-@SpringBootTest(properties = {
-    "app.transport=kafka",
-    "app.kafka.dlt.max-attempts=2",
-    "spring.kafka.consumer.auto-offset-reset=earliest"
-})
+@SpringBootTest(
+        properties = {
+            "app.transport=kafka",
+            "app.kafka.dlt.max-attempts=2",
+            "spring.kafka.consumer.auto-offset-reset=earliest"
+        })
 class DeadLetterQueueTest {
 
     @Container

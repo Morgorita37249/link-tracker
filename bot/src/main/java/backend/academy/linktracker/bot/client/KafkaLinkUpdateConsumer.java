@@ -2,6 +2,7 @@ package backend.academy.linktracker.bot.client;
 
 import backend.academy.linktracker.bot.dto.LinkUpdate;
 import backend.academy.linktracker.bot.service.TelegramBotService;
+import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -23,28 +24,31 @@ public class KafkaLinkUpdateConsumer {
     }
 
     @KafkaListener(
-        topics = "${app.kafka.topic.link-updates:link-updates-topic}",
-        groupId = "bot-group"
-    )
-    public void consume(String messageJson) {
-        try {
-            log.info("Raw message received: {}", messageJson);
+            topics = "${app.kafka.topic.link-updates:link-updates-topic}",
+            groupId = "bot-group",
+            containerFactory = "kafkaListenerContainerFactory")
+    public void consume(String messageJson) throws JsonProcessingException {
+        log.info("Processing message: {}", messageJson);
 
-            LinkUpdate update = objectMapper.readValue(messageJson, LinkUpdate.class);
+        LinkUpdate update = objectMapper.readValue(messageJson, LinkUpdate.class);
 
-            log.info("Received update from Kafka: id={}, url={}, chats={}",
-                update.id(), update.url(), update.tgChatIds());
-
-            for (Long chatId : update.tgChatIds()) {
-                String message = String.format("Update for link:\n%s\n\n%s",
-                    update.url(), update.description());
-                botService.sendMessage(chatId, message);
-            }
-
-            log.info("Successfully processed update: {}", update.id());
-
-        } catch (Exception e) {
-            log.error("Error processing update: {}", messageJson, e);
+        if (update.id() == null || update.id() <= 0) {
+            throw new IllegalArgumentException("Invalid id: " + update.id());
         }
+
+        if (update.url() == null || update.url().isBlank()) {
+            throw new IllegalArgumentException("URL cannot be empty");
+        }
+
+        if (update.tgChatIds() == null || update.tgChatIds().isEmpty()) {
+            throw new IllegalArgumentException("No chat IDs provided");
+        }
+
+        for (Long chatId : update.tgChatIds()) {
+            String message = String.format("Update for link:\n%s\n\n%s", update.url(), update.description());
+            botService.sendMessage(chatId, message);
+        }
+
+        log.info("Successfully processed update: {}", update.id());
     }
 }

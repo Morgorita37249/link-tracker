@@ -10,6 +10,7 @@ import static org.mockito.Mockito.verify;
 
 import backend.academy.linktracker.bot.dto.LinkUpdate;
 import backend.academy.linktracker.bot.service.TelegramBotService;
+import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import java.util.List;
 import org.junit.jupiter.api.Test;
@@ -44,7 +45,7 @@ class KafkaLinkUpdateConsumerTest {
     }
 
     @Test
-    void shouldHandleInvalidJson() {
+    void shouldHandleInvalidJson() throws JsonProcessingException {
         String invalidJson = "{invalid json}";
 
         consumer.consume(invalidJson);

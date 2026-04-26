@@ -21,6 +21,9 @@ app:
   kafka:
     topic:
       link-updates: link-updates-topic
+    dlt:
+      max-attempts: 3
+      backoff-ms: 1000
   telegram:
     url: https://api.telegram.org/bot
     token: ${TELEGRAM_BOT_TOKEN} # Use env variable. DO NOT KEEP TOKEN HERE

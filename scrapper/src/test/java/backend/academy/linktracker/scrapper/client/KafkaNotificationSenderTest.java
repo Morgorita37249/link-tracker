@@ -1,8 +1,12 @@
 package backend.academy.linktracker.scrapper.client;
 
 
+import static org.assertj.core.api.Assertions.assertThatCode;
+
 import backend.academy.linktracker.scrapper.dto.LinkUpdate;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import java.util.List;
+import java.util.Properties;
 import org.apache.kafka.clients.producer.KafkaProducer;
 import org.apache.kafka.clients.producer.ProducerConfig;
 import org.apache.kafka.clients.producer.ProducerRecord;
@@ -12,11 +16,6 @@ import org.testcontainers.containers.KafkaContainer;
 import org.testcontainers.junit.jupiter.Container;
 import org.testcontainers.junit.jupiter.Testcontainers;
 import org.testcontainers.utility.DockerImageName;
-
-import java.util.List;
-import java.util.Properties;
-
-import static org.assertj.core.api.Assertions.assertThatCode;
 
 @Testcontainers
 class KafkaNotificationSenderTest {

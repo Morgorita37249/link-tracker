@@ -9,10 +9,24 @@ spring:
     username: ${SPRING_DATASOURCE_USERNAME:linktracker}
     password: ${SPRING_DATASOURCE_PASSWORD:linktracker}
     driver-class-name: org.postgresql.Driver
+  kafka:
+    bootstrap-servers: kafka1:9092,kafka2:9093,kafka3:9094
+    producer:
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.apache.kafka.common.serialization.StringSerializer
+      properties:
+        retries: 5
+        acks: all
+        enable.idempotence: true
+        max.in.flight.requests.per.connection: 1
 app:
+  transport: kafka
+  kafka:
+    topic:
+      link-updates: link-updates-topic
   stackoverflow:
     key: ${STACKOVERFLOW_KEY} # Use env variable. DO NOT KEEP TOKEN HERE
-    access-token: ${STACKOVERFLOW_ACCESS_KEY} # Use env variable. DO NOT KEEP TOKEN HERE
+    access-token: ${STACKOVERFLOW_ACCESS_TOKEN} # Use env variable. DO NOT KEEP TOKEN HERE
   github:
     token: ${GITHUB_TOKEN} # Use env variable. DO NOT KEEP TOKEN HERE
   batch-size: 100

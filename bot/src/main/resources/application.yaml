@@ -2,10 +2,25 @@ server:
   port: 8080
 
 spring:
+  kafka:
+    bootstrap-servers: kafka1:9092,kafka2:9093,kafka3:9094
+    consumer:
+      group-id: bot-group
+      key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      value-deserializer: org.springframework.kafka.support.serializer.JsonDeserializer
+      auto-offset-reset: earliest
+      enable-auto-commit: false
+      properties:
+        spring.json.trusted.packages: "*"
+        spring.json.value.default.type: backend.academy.linktracker.bot.dto.LinkUpdate
   application:
     name: bot
 
 app:
+  transport: ${APP_TRANSPORT:http}
+  kafka:
+    topic:
+      link-updates: link-updates-topic
   telegram:
     url: https://api.telegram.org/bot
     token: ${TELEGRAM_BOT_TOKEN} # Use env variable. DO NOT KEEP TOKEN HERE

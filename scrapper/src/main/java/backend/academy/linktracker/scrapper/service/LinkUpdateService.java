@@ -2,6 +2,7 @@ package backend.academy.linktracker.scrapper.service;
 
 import backend.academy.linktracker.scrapper.client.BotClient;
 import backend.academy.linktracker.scrapper.client.GithubClient;
+import backend.academy.linktracker.scrapper.client.NotificationSender;
 import backend.academy.linktracker.scrapper.client.StackOverflowClient;
 import backend.academy.linktracker.scrapper.dto.LinkResponse;
 import backend.academy.linktracker.scrapper.dto.LinkUpdate;
@@ -34,19 +35,19 @@ public class LinkUpdateService {
     private final LinkParserService parser;
     private final GithubClient githubClient;
     private final StackOverflowClient stackOverflowClient;
-    private final BotClient botClient;
+    private final NotificationSender sender;
 
     public LinkUpdateService(
             LinkRepository linkRepository,
             LinkParserService parser,
             GithubClient githubClient,
             StackOverflowClient stackOverflowClient,
-            BotClient botClient) {
+            NotificationSender sender) {
         this.linkRepository = linkRepository;
         this.parser = parser;
         this.githubClient = githubClient;
         this.stackOverflowClient = stackOverflowClient;
-        this.botClient = botClient;
+        this.sender = sender;
     }
 
     @Value("${app.batch-size:100}")
@@ -119,7 +120,7 @@ public class LinkUpdateService {
             LinkUpdate update = new LinkUpdate(0L, url, message, chatIds);
 
             try {
-                botClient.sendUpdate(update);
+                sender.send(update);
                 log.info("Sent error report for {}", url);
             } catch (Exception e) {
                 log.error("Failed to send error report", e);
@@ -262,7 +263,7 @@ public class LinkUpdateService {
         LinkUpdate update = new LinkUpdate(link.id(), link.url(), description, chatIds);
 
         try {
-            botClient.sendUpdate(update);
+            sender.send(update);
             log.info("Sent update for link: {} to chats: {}", link.url(), chatIds);
         } catch (Exception e) {
             log.error("Failed to send update to bot", e);

@@ -6,8 +6,8 @@ import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
-import backend.academy.linktracker.scrapper.client.BotClient;
 import backend.academy.linktracker.scrapper.client.GithubClient;
+import backend.academy.linktracker.scrapper.client.NotificationSender;
 import backend.academy.linktracker.scrapper.client.StackOverflowClient;
 import backend.academy.linktracker.scrapper.dto.LinkResponse;
 import backend.academy.linktracker.scrapper.dto.LinkUpdate;
@@ -44,7 +44,7 @@ class LinkUpdateServiceTest {
     private StackOverflowClient stackOverflowClient;
 
     @Mock
-    private BotClient botClient;
+    private NotificationSender notificationSender;
 
     @InjectMocks
     private LinkUpdateService service;
@@ -67,7 +67,7 @@ class LinkUpdateServiceTest {
 
         service.processUpdates();
 
-        verify(botClient).sendUpdate(any());
+        verify(notificationSender).send(any());
     }
 
     @Test
@@ -89,7 +89,7 @@ class LinkUpdateServiceTest {
         service.processUpdates();
         service.processUpdates();
 
-        verify(botClient, times(1)).sendUpdate(any());
+        verify(notificationSender, times(1)).send(any());
     }
 
     @Test
@@ -111,7 +111,7 @@ class LinkUpdateServiceTest {
 
         service.processUpdates();
 
-        verify(botClient).sendUpdate(any());
+        verify(notificationSender).send(any());
     }
 
     @Test
@@ -134,7 +134,7 @@ class LinkUpdateServiceTest {
         service.processUpdates();
         service.processUpdates();
 
-        verify(botClient, times(1)).sendUpdate(any());
+        verify(notificationSender, times(1)).send(any());
     }
 
     @Test
@@ -159,7 +159,7 @@ class LinkUpdateServiceTest {
 
         service.processUpdates();
 
-        verify(botClient, times(2)).sendUpdate(any());
+        verify(notificationSender, times(2)).send(any());
     }
 
     @Test
@@ -186,7 +186,7 @@ class LinkUpdateServiceTest {
 
         service.processUpdates();
 
-        verify(botClient, times(2)).sendUpdate(captor.capture());
+        verify(notificationSender, times(2)).send(captor.capture());
 
         List<LinkUpdate> updates = captor.getAllValues();
 
@@ -222,7 +222,7 @@ class LinkUpdateServiceTest {
 
         service.processUpdates();
 
-        verify(botClient, times(3)).sendUpdate(any());
+        verify(notificationSender, times(3)).send(any());
     }
 
     @Test
@@ -238,6 +238,6 @@ class LinkUpdateServiceTest {
 
         service.processUpdates();
 
-        verify(botClient).sendUpdate(any());
+        verify(notificationSender).send(any());
     }
 }

@@ -6,6 +6,7 @@ import static org.mockito.Mockito.when;
 
 import backend.academy.linktracker.scrapper.client.BotClient;
 import backend.academy.linktracker.scrapper.client.GithubClient;
+import backend.academy.linktracker.scrapper.client.NotificationSender;
 import backend.academy.linktracker.scrapper.client.StackOverflowClient;
 import backend.academy.linktracker.scrapper.repository.LinkRepository;
 import backend.academy.linktracker.scrapper.service.LinkUpdateScheduler;
@@ -34,7 +35,7 @@ class LinkUpdateSchedulerTest {
         LinkParserService parser = mock(LinkParserService.class);
         GithubClient github = mock(GithubClient.class);
         StackOverflowClient stack = mock(StackOverflowClient.class);
-        BotClient bot = mock(BotClient.class);
+        NotificationSender bot = mock(NotificationSender.class);
 
         when(repo.getAllLinks()).thenReturn(List.of());
 

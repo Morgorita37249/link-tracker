@@ -165,11 +165,37 @@ services:
       - "8080:8080"
     networks:
       - linktracker-network
+  valkey-node-1:
+    image: bitnami/valkey-cluster:latest
+    environment:
+      - ALLOW_EMPTY_PASSWORD=yes
+      - VALKEY_CLUSTER_REPLICAS=1
+    ports:
+      - "6379:6379"
+    volumes:
+      - valkey_data_1:/bitnami/valkey
 
+  valkey-node-2:
+    image: bitnami/valkey-cluster:latest
+    environment:
+      - ALLOW_EMPTY_PASSWORD=yes
+      - VALKEY_CLUSTER_REPLICAS=1
+    volumes:
+      - valkey_data_2:/bitnami/valkey
+
+  valkey-node-3:
+    image: bitnami/valkey-cluster:latest
+    environment:
+      - ALLOW_EMPTY_PASSWORD=yes
+      - VALKEY_CLUSTER_REPLICAS=1
+    volumes:
+      - valkey_data_3:/bitnami/valkey
 
 volumes:
   postgres_data:
-
+  valkey_data_1:
+  valkey_data_2:
+  valkey_data_3:
 networks:
   linktracker-network:
     driver: bridge

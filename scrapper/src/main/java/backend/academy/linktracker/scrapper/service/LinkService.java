@@ -1,5 +1,6 @@
 package backend.academy.linktracker.scrapper.service;
 
+import backend.academy.linktracker.scrapper.cash.CacheService;
 import backend.academy.linktracker.scrapper.dto.AddLinkRequest;
 import backend.academy.linktracker.scrapper.dto.LinkResponse;
 import backend.academy.linktracker.scrapper.dto.ListLinksResponse;
@@ -20,12 +21,14 @@ public class LinkService {
 
     private final ChatRepository chatRepository;
     private final LinkRepository linkRepository;
-
+    private final CacheService cacheService;
     private final AtomicLong idGenerator = new AtomicLong();
 
-    public LinkService(ChatRepository chatRepository, LinkRepository linkRepository) {
+    public LinkService(ChatRepository chatRepository, LinkRepository linkRepository,
+                       CacheService cacheService) {
         this.chatRepository = chatRepository;
         this.linkRepository = linkRepository;
+        this.cacheService = cacheService;
     }
 
     public LinkResponse addLink(Long chatId, AddLinkRequest request) {
@@ -44,7 +47,7 @@ public class LinkService {
         }
 
         linkRepository.add(chatId, request.link(), request.tags());
-
+        cacheService.evict(chatId);
         log.info("Link added: chatId={}, url={}", chatId, request.link());
         return new LinkResponse(
                 null,
@@ -69,13 +72,24 @@ public class LinkService {
         }
 
         linkRepository.remove(chatId, request.link());
+        cacheService.evict(chatId);
+
         log.info("Link removed: chatId={}, url={}", chatId, request.link());
         return new LinkResponse(null, request.link(), List.of(), List.of());
     }
 
     public ListLinksResponse listLinks(Long chatId) {
+        ListLinksResponse cached = cacheService.get(chatId, ListLinksResponse.class);
+        if (cached != null) {
+            return cached;
+        }
+
         List<LinkResponse> links = linkRepository.getLinks(chatId);
-        return new ListLinksResponse(links, links.size());
+        ListLinksResponse response = new ListLinksResponse(links, links.size());
+
+        cacheService.put(chatId, response);
+
+        return response;
     }
 
     private static final Logger log = LoggerFactory.getLogger(LinkService.class);

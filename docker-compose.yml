@@ -137,6 +137,8 @@ services:
       STACKOVERFLOW_ACCESS_TOKEN: ${STACKOVERFLOW_ACCESS_TOKEN}
       BOT_URL: http://bot:8080
       KAFKA_BOOTSTRAP_SERVERS: kafka1:9092,kafka2:9093,kafka3:9094
+      SPRING_DATA_REDIS_HOST: valkey1
+      SPRING_DATA_REDIS_PORT: 6379
     ports:
       - "8081:8081"
     networks:
@@ -166,31 +168,34 @@ services:
     networks:
       - linktracker-network
   valkey-node-1:
-    image: bitnami/valkey-cluster:latest
-    environment:
-      - ALLOW_EMPTY_PASSWORD=yes
-      - VALKEY_CLUSTER_REPLICAS=1
+    image: redis:7-alpine
+    container_name: valkey1
     ports:
       - "6379:6379"
     volumes:
-      - valkey_data_1:/bitnami/valkey
+      - valkey_data_1:/data
+    networks:
+      - linktracker-network
 
   valkey-node-2:
-    image: bitnami/valkey-cluster:latest
-    environment:
-      - ALLOW_EMPTY_PASSWORD=yes
-      - VALKEY_CLUSTER_REPLICAS=1
+    image: redis:7-alpine
+    container_name: valkey2
+    ports:
+      - "6380:6379"
     volumes:
-      - valkey_data_2:/bitnami/valkey
+      - valkey_data_2:/data
+    networks:
+      - linktracker-network
 
   valkey-node-3:
-    image: bitnami/valkey-cluster:latest
-    environment:
-      - ALLOW_EMPTY_PASSWORD=yes
-      - VALKEY_CLUSTER_REPLICAS=1
+    image: redis:7-alpine
+    container_name: valkey3
+    ports:
+      - "6381:6379"
     volumes:
-      - valkey_data_3:/bitnami/valkey
-
+      - valkey_data_3:/data
+    networks:
+      - linktracker-network
 volumes:
   postgres_data:
   valkey_data_1:

@@ -7,6 +7,7 @@ import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
+import backend.academy.linktracker.scrapper.cash.CacheService;
 import backend.academy.linktracker.scrapper.dto.AddLinkRequest;
 import backend.academy.linktracker.scrapper.dto.LinkResponse;
 import backend.academy.linktracker.scrapper.dto.RemoveLinkRequest;
@@ -33,6 +34,9 @@ class LinkServiceWithOrmTest {
 
     @InjectMocks
     private LinkService linkService;
+
+    @Mock
+    private CacheService cacheService;
 
     private final Long CHAT_ID = 1L;
     private final String URL = "https://github.com/test/repo";

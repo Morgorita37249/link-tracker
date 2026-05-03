@@ -12,9 +12,7 @@ public class RedisConfig {
 
     @Bean
     public RedisConnectionFactory redisConnectionFactory(
-        @Value("${spring.data.redis.host}") String host,
-        @Value("${spring.data.redis.port}") int port
-    ) {
+            @Value("${spring.data.redis.host}") String host, @Value("${spring.data.redis.port}") int port) {
         return new LettuceConnectionFactory(host, port);
     }
 

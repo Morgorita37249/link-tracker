@@ -24,8 +24,7 @@ public class LinkService {
     private final CacheService cacheService;
     private final AtomicLong idGenerator = new AtomicLong();
 
-    public LinkService(ChatRepository chatRepository, LinkRepository linkRepository,
-                       CacheService cacheService) {
+    public LinkService(ChatRepository chatRepository, LinkRepository linkRepository, CacheService cacheService) {
         this.chatRepository = chatRepository;
         this.linkRepository = linkRepository;
         this.cacheService = cacheService;

@@ -1,10 +1,10 @@
 package backend.academy.linktracker.scrapper.cash;
 
+import java.time.Duration;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.stereotype.Service;
 import tools.jackson.databind.ObjectMapper;
-import java.time.Duration;
 
 @Service
 public class CacheService {
@@ -13,10 +13,7 @@ public class CacheService {
     private final ObjectMapper objectMapper;
     private final long ttl;
 
-    public CacheService(
-        RedisTemplate<String, String> redisTemplate,
-        @Value("${app.cache.ttl-seconds}") long ttl
-    ) {
+    public CacheService(RedisTemplate<String, String> redisTemplate, @Value("${app.cache.ttl-seconds}") long ttl) {
         this.redisTemplate = redisTemplate;
         this.objectMapper = new ObjectMapper();
         this.ttl = ttl;

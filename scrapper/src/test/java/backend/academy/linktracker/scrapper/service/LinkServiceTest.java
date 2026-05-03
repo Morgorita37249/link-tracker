@@ -7,6 +7,7 @@ import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
+import backend.academy.linktracker.scrapper.cash.CacheService;
 import backend.academy.linktracker.scrapper.dto.AddLinkRequest;
 import backend.academy.linktracker.scrapper.dto.LinkResponse;
 import backend.academy.linktracker.scrapper.dto.RemoveLinkRequest;
@@ -30,6 +31,9 @@ class LinkServiceTest {
 
     @Mock
     private LinkRepository linkRepository;
+
+    @Mock
+    private CacheService cacheService;
 
     @InjectMocks
     private LinkService linkService;

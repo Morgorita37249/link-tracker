@@ -2,10 +2,16 @@ server:
   port: 8081
 
 spring:
+  cache:
+    type: redis
   data:
     redis:
-      host: valkey-node-1
-      port: 6379
+      cluster:
+        nodes:
+          - valkey-node-1:6379
+          - valkey-node-2:6379
+          - valkey-node-3:6379
+
   application:
     name: scrapper
   datasource:
@@ -24,8 +30,6 @@ spring:
         enable.idempotence: true
         max.in.flight.requests.per.connection: 1
 app:
-  cache:
-    ttl-seconds: 300
   transport: kafka
   kafka:
     topic:

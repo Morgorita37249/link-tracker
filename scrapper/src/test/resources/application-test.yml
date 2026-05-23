@@ -1,0 +1,9 @@
+spring:
+  cache:
+    type: redis
+    redis:
+      time-to-live: 2s
+  data:
+    redis:
+      host: localhost
+      port: 6379

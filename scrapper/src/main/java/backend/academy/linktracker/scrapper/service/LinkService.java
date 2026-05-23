@@ -1,6 +1,5 @@
 package backend.academy.linktracker.scrapper.service;
 
-import backend.academy.linktracker.scrapper.cash.CacheService;
 import backend.academy.linktracker.scrapper.dto.AddLinkRequest;
 import backend.academy.linktracker.scrapper.dto.LinkResponse;
 import backend.academy.linktracker.scrapper.dto.ListLinksResponse;
@@ -11,9 +10,10 @@ import backend.academy.linktracker.scrapper.exception.LinkNotFoundException;
 import backend.academy.linktracker.scrapper.repository.ChatRepository;
 import backend.academy.linktracker.scrapper.repository.LinkRepository;
 import java.util.List;
-import java.util.concurrent.atomic.AtomicLong;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.cache.annotation.CacheEvict;
+import org.springframework.cache.annotation.Cacheable;
 import org.springframework.stereotype.Service;
 
 @Service
@@ -21,15 +21,13 @@ public class LinkService {
 
     private final ChatRepository chatRepository;
     private final LinkRepository linkRepository;
-    private final CacheService cacheService;
-    private final AtomicLong idGenerator = new AtomicLong();
 
-    public LinkService(ChatRepository chatRepository, LinkRepository linkRepository, CacheService cacheService) {
+    public LinkService(ChatRepository chatRepository, LinkRepository linkRepository) {
         this.chatRepository = chatRepository;
         this.linkRepository = linkRepository;
-        this.cacheService = cacheService;
     }
 
+    @CacheEvict(value = "links", key = "#chatId")
     public LinkResponse addLink(Long chatId, AddLinkRequest request) {
         log.info("Add link request: chatId={}, url={}", chatId, request.link());
 
@@ -46,7 +44,6 @@ public class LinkService {
         }
 
         linkRepository.add(chatId, request.link(), request.tags());
-        cacheService.evict(chatId);
         log.info("Link added: chatId={}, url={}", chatId, request.link());
         return new LinkResponse(
                 null,
@@ -55,6 +52,7 @@ public class LinkService {
                 request.filters() != null ? request.filters() : List.of());
     }
 
+    @CacheEvict(value = "links", key = "#chatId")
     public LinkResponse removeLink(Long chatId, RemoveLinkRequest request) {
         log.info("Remove link request: chatId={}, url={}", chatId, request.link());
 
@@ -71,22 +69,15 @@ public class LinkService {
         }
 
         linkRepository.remove(chatId, request.link());
-        cacheService.evict(chatId);
 
         log.info("Link removed: chatId={}, url={}", chatId, request.link());
         return new LinkResponse(null, request.link(), List.of(), List.of());
     }
 
+    @Cacheable(value = "links", key = "#chatId")
     public ListLinksResponse listLinks(Long chatId) {
-        ListLinksResponse cached = cacheService.get(chatId, ListLinksResponse.class);
-        if (cached != null) {
-            return cached;
-        }
-
         List<LinkResponse> links = linkRepository.getLinks(chatId);
         ListLinksResponse response = new ListLinksResponse(links, links.size());
-
-        cacheService.put(chatId, response);
 
         return response;
     }

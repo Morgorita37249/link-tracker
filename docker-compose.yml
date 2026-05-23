@@ -167,33 +167,61 @@ services:
       - "8080:8080"
     networks:
       - linktracker-network
+
+  valkey-cluster-init:
+    image: valkey/valkey:7.2
+    depends_on:
+      valkey-node-1:
+        condition: service_started
+      valkey-node-2:
+        condition: service_started
+      valkey-node-3:
+        condition: service_started
+    entrypoint: >
+      sh -c "
+      sleep 10 &&
+      valkey-cli --cluster create
+      valkey-node-1:6379
+      valkey-node-2:6379
+      valkey-node-3:6379
+      --cluster-replicas 0
+      --cluster-yes
+      "
+    networks:
+      - linktracker-network
   valkey-node-1:
-    image: redis:7-alpine
-    container_name: valkey1
+    image: valkey/valkey:7.2
+    container_name: valkey-node-1
+    command: valkey-server /etc/valkey/valkey.conf
+    volumes:
+      - ./infra/valkey/valkey.conf:/etc/valkey/valkey.conf
+      - valkey_data_1:/data
     ports:
       - "6379:6379"
-    volumes:
-      - valkey_data_1:/data
     networks:
       - linktracker-network
 
   valkey-node-2:
-    image: redis:7-alpine
-    container_name: valkey2
+    image: valkey/valkey:7.2
+    container_name: valkey-node-2
+    command: valkey-server /etc/valkey/valkey.conf
+    volumes:
+      - ./infra/valkey/valkey.conf:/etc/valkey/valkey.conf
+      - valkey_data_2:/data
     ports:
       - "6380:6379"
-    volumes:
-      - valkey_data_2:/data
     networks:
-      - linktracker-network
+        - linktracker-network
 
   valkey-node-3:
-    image: redis:7-alpine
-    container_name: valkey3
+    image: valkey/valkey:7.2
+    container_name: valkey-node-3
+    command: valkey-server /etc/valkey/valkey.conf
+    volumes:
+      - ./infra/valkey/valkey.conf:/etc/valkey/valkey.conf
+      - valkey_data_3:/data
     ports:
       - "6381:6379"
-    volumes:
-      - valkey_data_3:/data
     networks:
       - linktracker-network
 volumes:

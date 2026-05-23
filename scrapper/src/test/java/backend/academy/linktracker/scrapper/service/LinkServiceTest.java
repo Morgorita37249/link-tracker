@@ -31,7 +31,6 @@ class LinkServiceTest {
     @Mock
     private LinkRepository linkRepository;
 
-
     @InjectMocks
     private LinkService linkService;
 

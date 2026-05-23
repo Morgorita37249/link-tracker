@@ -29,18 +29,19 @@ import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.data.redis.serializer.RedisSerializationContext;
 import org.springframework.data.redis.serializer.RedisSerializer;
 import org.springframework.data.redis.serializer.StringRedisSerializer;
+import org.springframework.test.annotation.DirtiesContext;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.testcontainers.containers.GenericContainer;
 import org.testcontainers.junit.jupiter.Container;
 import org.testcontainers.junit.jupiter.Testcontainers;
 
+@DirtiesContext(classMode = DirtiesContext.ClassMode.AFTER_CLASS)
 @Testcontainers
 @SpringBootTest(classes = {LinkServiceCompleteCacheTest.TestConfig.class})
 class LinkServiceCompleteCacheTest {
 
     @Container
-    static GenericContainer<?> valkey = new GenericContainer<>("valkey/valkey:7.2")
-        .withExposedPorts(6379);
+    static GenericContainer<?> valkey = new GenericContainer<>("valkey/valkey:7.2").withExposedPorts(6379);
 
     @Configuration
     @EnableCaching
@@ -48,7 +49,8 @@ class LinkServiceCompleteCacheTest {
 
         @Bean
         public RedisConnectionFactory redisConnectionFactory() {
-            LettuceConnectionFactory factory = new LettuceConnectionFactory(valkey.getHost(), valkey.getMappedPort(6379));
+            LettuceConnectionFactory factory =
+                    new LettuceConnectionFactory(valkey.getHost(), valkey.getMappedPort(6379));
             factory.afterPropertiesSet();
             return factory;
         }
@@ -56,13 +58,15 @@ class LinkServiceCompleteCacheTest {
         @Bean
         public CacheManager cacheManager(RedisConnectionFactory connectionFactory) {
             RedisCacheConfiguration config = RedisCacheConfiguration.defaultCacheConfig()
-                .entryTtl(Duration.ofSeconds(2))
-                .serializeKeysWith(RedisSerializationContext.SerializationPair.fromSerializer(new StringRedisSerializer()))
-                .serializeValuesWith(RedisSerializationContext.SerializationPair.fromSerializer(RedisSerializer.json()));
+                    .entryTtl(Duration.ofSeconds(2))
+                    .serializeKeysWith(
+                            RedisSerializationContext.SerializationPair.fromSerializer(new StringRedisSerializer()))
+                    .serializeValuesWith(
+                            RedisSerializationContext.SerializationPair.fromSerializer(RedisSerializer.json()));
 
             return RedisCacheManager.builder(connectionFactory)
-                .cacheDefaults(config)
-                .build();
+                    .cacheDefaults(config)
+                    .build();
         }
 
         @Bean
@@ -104,9 +108,7 @@ class LinkServiceCompleteCacheTest {
     @Test
     void testCacheStoresData() {
         Long chatId = 1L;
-        List<LinkResponse> links = List.of(
-            new LinkResponse(1L, "https://github.com/test", List.of(), List.of())
-        );
+        List<LinkResponse> links = List.of(new LinkResponse(1L, "https://github.com/test", List.of(), List.of()));
 
         when(linkRepository.getLinks(chatId)).thenReturn(links);
 
@@ -128,7 +130,9 @@ class LinkServiceCompleteCacheTest {
         linkService.listLinks(chatId);
 
         String cacheKey = "links::" + chatId;
-        assertThat(redisTemplate.hasKey(cacheKey)).as("Cache should exist after listLinks").isTrue();
+        assertThat(redisTemplate.hasKey(cacheKey))
+                .as("Cache should exist after listLinks")
+                .isTrue();
 
         AddLinkRequest request = new AddLinkRequest("https://github.com/test", List.of(), List.of());
 
@@ -136,20 +140,19 @@ class LinkServiceCompleteCacheTest {
 
         linkService.addLink(chatId, request);
 
-        await()
-            .atMost(Duration.ofSeconds(2))
-            .pollInterval(Duration.ofMillis(100))
-            .until(() -> !redisTemplate.hasKey(cacheKey));
+        await().atMost(Duration.ofSeconds(2))
+                .pollInterval(Duration.ofMillis(100))
+                .until(() -> !redisTemplate.hasKey(cacheKey));
 
         assertThat(redisTemplate.hasKey(cacheKey)).isFalse();
     }
+
     @Test
     void testCacheEvictOnRemoveLink() {
         Long chatId = 3L;
 
-        List<LinkResponse> existingLinks = List.of(
-            new LinkResponse(1L, "https://github.com/test", List.of(), List.of())
-        );
+        List<LinkResponse> existingLinks =
+                List.of(new LinkResponse(1L, "https://github.com/test", List.of(), List.of()));
         when(linkRepository.getLinks(chatId)).thenReturn(existingLinks);
         when(chatRepository.exists(chatId)).thenReturn(true);
 
@@ -163,18 +166,19 @@ class LinkServiceCompleteCacheTest {
 
         assertThat(redisTemplate.hasKey(cacheKey)).isFalse();
     }
+
     @Test
     void testCacheExpiresAfterTTL() throws InterruptedException {
         Long chatId = 4L;
-        when(linkRepository.getLinks(chatId)).thenReturn(List.of(
-            new LinkResponse(1L, "https://github.com/test", List.of(), List.of())
-        ));
+        when(linkRepository.getLinks(chatId))
+                .thenReturn(List.of(new LinkResponse(1L, "https://github.com/test", List.of(), List.of())));
         linkService.listLinks(chatId);
 
         String cacheKey = "links::" + chatId;
         Thread.sleep(3000);
         assertThat(redisTemplate.hasKey(cacheKey)).isFalse();
     }
+
     @Test
     void testDifferentChatsHaveDifferentCaches() {
         Long chatId1 = 10L;

@@ -1,6 +1,6 @@
 spring:
   cache:
-    type: redis
+    type: none
     redis:
       time-to-live: 2s
   data:

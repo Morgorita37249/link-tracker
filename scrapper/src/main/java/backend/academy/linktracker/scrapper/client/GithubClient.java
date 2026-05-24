@@ -3,6 +3,7 @@ package backend.academy.linktracker.scrapper.client;
 import backend.academy.linktracker.scrapper.dto.github.GithubIssueResponse;
 import backend.academy.linktracker.scrapper.properties.GithubProperties;
 import java.util.List;
+import io.github.resilience4j.retry.annotation.Retry;
 import org.springframework.core.ParameterizedTypeReference;
 import org.springframework.stereotype.Component;
 import org.springframework.web.client.RestClient;
@@ -18,7 +19,7 @@ public class GithubClient {
                 .defaultHeader("Authorization", "Bearer " + properties.getToken())
                 .build();
     }
-
+    @Retry(name = "githubClient")
     public List<GithubIssueResponse> getIssues(String owner, String repo) {
         return restClient
                 .get()

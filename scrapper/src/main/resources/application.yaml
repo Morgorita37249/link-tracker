@@ -1,6 +1,35 @@
 server:
   port: 8081
+resilience4j:
+  retry:
+    instances:
 
+      githubClient:
+        max-attempts: 3
+        wait-duration: 2s
+        retry-exceptions:
+          - org.springframework.web.client.ResourceAccessException
+          - org.springframework.web.client.HttpServerErrorException
+          - java.io.IOException
+        ignore-exceptions:
+          - org.springframework.web.client.HttpClientErrorException
+      stackoverflowClient:
+        max-attempts: 3
+        wait-duration: 2s
+        retry-exceptions:
+          - org.springframework.web.client.ResourceAccessException
+          - org.springframework.web.client.HttpServerErrorException
+        ignore-exceptions:
+          - org.springframework.web.client.HttpClientErrorException
+
+      botClient:
+        max-attempts: 3
+        wait-duration: 2s
+        retry-exceptions:
+          - org.springframework.web.client.ResourceAccessException
+          - org.springframework.web.client.HttpServerErrorException
+        ignore-exceptions:
+          - org.springframework.web.client.HttpClientErrorException
 spring:
   cache:
     type: redis
@@ -30,6 +59,9 @@ spring:
         enable.idempotence: true
         max.in.flight.requests.per.connection: 1
 app:
+  http:
+    connect-timeout: 2s
+    read-timeout: 3s
   transport: kafka
   kafka:
     topic:

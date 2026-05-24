@@ -13,15 +13,11 @@ public class StackOverflowClient {
 
     private final RestClient restClient;
 
-    public StackOverflowClient(
-        RestClient.Builder builder,
-        StackoverflowProperties properties
-    ) {
+    public StackOverflowClient(RestClient.Builder builder, StackoverflowProperties properties) {
 
-        this.restClient = builder
-            .baseUrl("https://api.stackexchange.com/2.3")
-            .build();
+        this.restClient = builder.baseUrl("https://api.stackexchange.com/2.3").build();
     }
+
     @Retry(name = "stackoverflowClient")
     @CircuitBreaker(name = "stackoverflowClient")
     public StackOverflowAnswersResponse getAnswers(Long questionId) {
@@ -35,6 +31,7 @@ public class StackOverflowClient {
                 .retrieve()
                 .body(StackOverflowAnswersResponse.class);
     }
+
     @Retry(name = "stackoverflowClient")
     @CircuitBreaker(name = "stackoverflowClient")
     public StackOverflowQuestionResponse getQuestion(Long questionId) {

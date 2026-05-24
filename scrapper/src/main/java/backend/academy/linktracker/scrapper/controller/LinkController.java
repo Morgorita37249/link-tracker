@@ -9,6 +9,7 @@ import backend.academy.linktracker.scrapper.exception.ChatNotFoundException;
 import backend.academy.linktracker.scrapper.exception.LinkAlreadyExistsException;
 import backend.academy.linktracker.scrapper.exception.LinkNotFoundException;
 import backend.academy.linktracker.scrapper.service.LinkService;
+import io.github.resilience4j.ratelimiter.annotation.RateLimiter;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
@@ -30,6 +31,7 @@ public class LinkController {
     }
 
     @GetMapping
+    @RateLimiter(name = "linkController")
     public ResponseEntity<ListLinksResponse> list(@RequestHeader(name = "Tg-Chat-Id") Long chatId) {
         try {
             ListLinksResponse response = service.listLinks(chatId);
@@ -40,6 +42,7 @@ public class LinkController {
     }
 
     @PostMapping
+    @RateLimiter(name = "linkController")
     public ResponseEntity<?> add(@RequestHeader(name = "Tg-Chat-Id") Long chatId, @RequestBody AddLinkRequest request) {
         try {
             LinkResponse response = service.addLink(chatId, request);
@@ -56,6 +59,7 @@ public class LinkController {
     }
 
     @DeleteMapping
+    @RateLimiter(name = "linkController")
     public ResponseEntity<?> remove(
             @RequestHeader(name = "Tg-Chat-Id") Long chatId, @RequestBody RemoveLinkRequest request) {
         try {

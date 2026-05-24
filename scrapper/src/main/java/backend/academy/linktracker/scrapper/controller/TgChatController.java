@@ -4,6 +4,7 @@ import backend.academy.linktracker.scrapper.dto.ApiErrorResponse;
 import backend.academy.linktracker.scrapper.exception.ChatAlreadyExistsException;
 import backend.academy.linktracker.scrapper.exception.ChatNotFoundException;
 import backend.academy.linktracker.scrapper.repository.ChatRepository;
+import io.github.resilience4j.ratelimiter.annotation.RateLimiter;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
@@ -24,6 +25,7 @@ public class TgChatController {
     }
 
     @PostMapping("/{id}")
+    @RateLimiter(name = "linkController")
     public ResponseEntity<Void> register(@PathVariable Long id) {
         if (repository.exists(id)) {
             throw new ChatAlreadyExistsException("Chat already exists");
@@ -33,6 +35,7 @@ public class TgChatController {
     }
 
     @DeleteMapping("/{id}")
+    @RateLimiter(name = "linkController")
     public ResponseEntity<Void> delete(@PathVariable Long id) {
         if (!repository.exists(id)) {
             throw new ChatNotFoundException("Chat not found");

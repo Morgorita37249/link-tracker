@@ -3,6 +3,7 @@ package backend.academy.linktracker.scrapper.client;
 import backend.academy.linktracker.scrapper.dto.stackoverflow.StackOverflowAnswersResponse;
 import backend.academy.linktracker.scrapper.dto.stackoverflow.StackOverflowQuestionResponse;
 import backend.academy.linktracker.scrapper.properties.StackoverflowProperties;
+import io.github.resilience4j.circuitbreaker.annotation.CircuitBreaker;
 import io.github.resilience4j.retry.annotation.Retry;
 import org.springframework.stereotype.Component;
 import org.springframework.web.client.RestClient;
@@ -22,6 +23,7 @@ public class StackOverflowClient {
             .build();
     }
     @Retry(name = "stackoverflowClient")
+    @CircuitBreaker(name = "stackoverflowClient")
     public StackOverflowAnswersResponse getAnswers(Long questionId) {
         return restClient
                 .get()
@@ -34,6 +36,7 @@ public class StackOverflowClient {
                 .body(StackOverflowAnswersResponse.class);
     }
     @Retry(name = "stackoverflowClient")
+    @CircuitBreaker(name = "stackoverflowClient")
     public StackOverflowQuestionResponse getQuestion(Long questionId) {
         return restClient
                 .get()

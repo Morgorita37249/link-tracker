@@ -1,9 +1,36 @@
 server:
   port: 8081
 resilience4j:
+  circuitbreaker:
+    configs:
+      default:
+        sliding-window-size: 10
+        minimum-number-of-calls: 5
+        failure-rate-threshold: 50
+        wait-duration-in-open-state: 10s
+        permitted-number-of-calls-in-half-open-state: 3
+        register-health-indicator: true
+        automatic-transition-from-open-to-half-open-enabled: true
+    instances:
+      githubClient:
+        base-config: default
+      stackoverflowClient:
+        base-config: default
+      botClient:
+        base-config: default
+
+  ratelimiter:
+    configs:
+      default:
+        limit-for-period: 10
+        limit-refresh-period: 1s
+        timeout-duration: 0s
+    instances:
+      linkController:
+        base-config: default
+
   retry:
     instances:
-
       githubClient:
         max-attempts: 3
         wait-duration: 2s
@@ -11,25 +38,18 @@ resilience4j:
           - org.springframework.web.client.ResourceAccessException
           - org.springframework.web.client.HttpServerErrorException
           - java.io.IOException
-        ignore-exceptions:
-          - org.springframework.web.client.HttpClientErrorException
       stackoverflowClient:
         max-attempts: 3
         wait-duration: 2s
         retry-exceptions:
           - org.springframework.web.client.ResourceAccessException
           - org.springframework.web.client.HttpServerErrorException
-        ignore-exceptions:
-          - org.springframework.web.client.HttpClientErrorException
-
       botClient:
         max-attempts: 3
         wait-duration: 2s
         retry-exceptions:
           - org.springframework.web.client.ResourceAccessException
           - org.springframework.web.client.HttpServerErrorException
-        ignore-exceptions:
-          - org.springframework.web.client.HttpClientErrorException
 spring:
   cache:
     type: redis

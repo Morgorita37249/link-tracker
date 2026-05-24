@@ -38,8 +38,7 @@ public class FilterService {
     private boolean containsStopWords(String text) {
         if (text == null) return false;
         String lowerText = text.toLowerCase();
-        return filterProperties.getStopWords().stream()
-            .anyMatch(word -> lowerText.contains(word.toLowerCase()));
+        return filterProperties.getStopWords().stream().anyMatch(word -> lowerText.contains(word.toLowerCase()));
     }
 
     private boolean isAuthorExcluded(String author) {

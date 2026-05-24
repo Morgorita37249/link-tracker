@@ -167,7 +167,21 @@ services:
       - "8080:8080"
     networks:
       - linktracker-network
-
+  ai-agent:
+    build:
+      context: ./ai-agent
+      dockerfile: Dockerfile
+    container_name: linktracker-ai-agent
+    depends_on:
+      - kafka1
+      - kafka2
+      - kafka3
+    environment:
+      SPRING_KAFKA_BOOTSTRAP_SERVERS: kafka1:9092,kafka2:9093,kafka3:9094
+    ports:
+      - "8082:8082"
+    networks:
+      - linktracker-network
   valkey-cluster-init:
     image: valkey/valkey:7.2
     depends_on:

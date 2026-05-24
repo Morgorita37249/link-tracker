@@ -52,7 +52,7 @@ resilience4j:
           - org.springframework.web.client.HttpServerErrorException
 spring:
   cache:
-    type: redis
+    type: none
   data:
     redis:
       cluster:

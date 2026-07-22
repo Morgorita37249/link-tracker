@@ -74,7 +74,7 @@ LinkTracker — микросервисное приложение для отс�
 ## Используемые технологии
 
 
-- Java 21
+- Java 25
 - Spring Boot
 - Spring Web
 - Spring Scheduling

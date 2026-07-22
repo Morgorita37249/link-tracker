@@ -1,0 +1,248 @@
+version: '3.8'
+
+services:
+  zookeeper:
+    image: confluentinc/cp-zookeeper:latest
+    container_name: zookeeper
+    environment:
+      ZOOKEEPER_CLIENT_PORT: 2181
+      ZOOKEEPER_TICK_TIME: 2000
+    ports:
+      - "2181:2181"
+    networks:
+      - linktracker-network
+
+  kafka1:
+    image: confluentinc/cp-kafka:7.5.0
+    container_name: kafka1
+    depends_on:
+      - zookeeper
+    ports:
+      - "9092:9092"
+    environment:
+      KAFKA_BROKER_ID: 1
+      KAFKA_ZOOKEEPER_CONNECT: zookeeper:2181
+      KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://kafka1:9092
+      KAFKA_LISTENERS: PLAINTEXT://0.0.0.0:9092
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
+    networks:
+      - linktracker-network
+
+  kafka2:
+    image: confluentinc/cp-kafka:7.5.0
+    container_name: kafka2
+    depends_on:
+      - zookeeper
+    ports:
+      - "9093:9093"
+    environment:
+      KAFKA_BROKER_ID: 2
+      KAFKA_ZOOKEEPER_CONNECT: zookeeper:2181
+      KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://kafka2:9093
+      KAFKA_LISTENERS: PLAINTEXT://0.0.0.0:9093
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
+    networks:
+      - linktracker-network
+
+  kafka3:
+    image: confluentinc/cp-kafka:7.5.0
+    container_name: kafka3
+    depends_on:
+      - zookeeper
+    ports:
+      - "9094:9094"
+    environment:
+      KAFKA_BROKER_ID: 3
+      KAFKA_ZOOKEEPER_CONNECT: zookeeper:2181
+      KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://kafka3:9094
+      KAFKA_LISTENERS: PLAINTEXT://0.0.0.0:9094
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
+    networks:
+      - linktracker-network
+
+  kafka-ui:
+    image: provectuslabs/kafka-ui:latest
+    container_name: kafka-ui
+    ports:
+      - "8085:8080"
+    environment:
+      KAFKA_CLUSTERS_0_NAME: local
+      KAFKA_CLUSTERS_0_BOOTSTRAPSERVERS: kafka1:9092,kafka2:9093,kafka3:9094
+      KAFKA_CLUSTERS_0_ZOOKEEPER: zookeeper:2181
+    depends_on:
+      - kafka1
+      - kafka2
+      - kafka3
+    networks:
+      - linktracker-network
+
+  postgres:
+    image: postgres:15
+    container_name: linktracker-postgres
+    environment:
+      POSTGRES_DB: linktracker
+      POSTGRES_USER: linktracker
+      POSTGRES_PASSWORD: linktracker
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U linktracker -d linktracker"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - linktracker-network
+
+  liquibase:
+    image: liquibase/liquibase:4.25
+    container_name: linktracker-liquibase
+    depends_on:
+      postgres:
+        condition: service_healthy
+    volumes:
+      - ./migrations:/liquibase/migrations
+    working_dir: /liquibase
+    command:
+      - --changeLogFile=migrations/master.xml
+      - --url=jdbc:postgresql://postgres:5432/linktracker
+      - --username=linktracker
+      - --password=linktracker
+      - update
+    networks:
+      - linktracker-network
+
+  scrapper:
+    build:
+      context: ./scrapper
+      dockerfile: Dockerfile
+    container_name: linktracker-scrapper
+    depends_on:
+      liquibase:
+        condition: service_completed_successfully
+      kafka1:
+        condition: service_started
+      kafka2:
+        condition: service_started
+      kafka3:
+        condition: service_started
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/linktracker
+      SPRING_DATASOURCE_USERNAME: linktracker
+      SPRING_DATASOURCE_PASSWORD: linktracker
+      ACCESS_TYPE: SQL
+      GITHUB_TOKEN: ${GITHUB_TOKEN}
+      STACKOVERFLOW_KEY: ${STACKOVERFLOW_KEY}
+      STACKOVERFLOW_ACCESS_TOKEN: ${STACKOVERFLOW_ACCESS_TOKEN}
+      BOT_URL: http://bot:8080
+      KAFKA_BOOTSTRAP_SERVERS: kafka1:9092,kafka2:9093,kafka3:9094
+      SPRING_DATA_REDIS_HOST: valkey1
+      SPRING_DATA_REDIS_PORT: 6379
+    ports:
+      - "8081:8081"
+    networks:
+      - linktracker-network
+
+  bot:
+    build:
+      context: ./bot
+      dockerfile: Dockerfile
+    container_name: linktracker-bot
+    depends_on:
+      scrapper:
+        condition: service_started
+      kafka1:
+        condition: service_started
+      kafka2:
+        condition: service_started
+      kafka3:
+        condition: service_started
+    environment:
+      TELEGRAM_BOT_TOKEN: ${TELEGRAM_BOT_TOKEN}
+      SCRAPPER_URL: http://scrapper:8081
+      KAFKA_BOOTSTRAP_SERVERS: kafka1:9092,kafka2:9093,kafka3:9094
+      APP_TRANSPORT: kafka
+    ports:
+      - "8080:8080"
+    networks:
+      - linktracker-network
+  ai-agent:
+    build:
+      context: ./ai-agent
+      dockerfile: Dockerfile
+    container_name: linktracker-ai-agent
+    depends_on:
+      - kafka1
+      - kafka2
+      - kafka3
+    environment:
+      SPRING_KAFKA_BOOTSTRAP_SERVERS: kafka1:9092,kafka2:9093,kafka3:9094
+    ports:
+      - "8082:8082"
+    networks:
+      - linktracker-network
+  valkey-cluster-init:
+    image: valkey/valkey:7.2
+    depends_on:
+      valkey-node-1:
+        condition: service_started
+      valkey-node-2:
+        condition: service_started
+      valkey-node-3:
+        condition: service_started
+    entrypoint: >
+      sh -c "
+      sleep 10 &&
+      valkey-cli --cluster create
+      valkey-node-1:6379
+      valkey-node-2:6379
+      valkey-node-3:6379
+      --cluster-replicas 0
+      --cluster-yes
+      "
+    networks:
+      - linktracker-network
+  valkey-node-1:
+    image: valkey/valkey:7.2
+    container_name: valkey-node-1
+    command: valkey-server /etc/valkey/valkey.conf
+    volumes:
+      - ./infra/valkey/valkey.conf:/etc/valkey/valkey.conf
+      - valkey_data_1:/data
+    ports:
+      - "6379:6379"
+    networks:
+      - linktracker-network
+
+  valkey-node-2:
+    image: valkey/valkey:7.2
+    container_name: valkey-node-2
+    command: valkey-server /etc/valkey/valkey.conf
+    volumes:
+      - ./infra/valkey/valkey.conf:/etc/valkey/valkey.conf
+      - valkey_data_2:/data
+    ports:
+      - "6380:6379"
+    networks:
+        - linktracker-network
+
+  valkey-node-3:
+    image: valkey/valkey:7.2
+    container_name: valkey-node-3
+    command: valkey-server /etc/valkey/valkey.conf
+    volumes:
+      - ./infra/valkey/valkey.conf:/etc/valkey/valkey.conf
+      - valkey_data_3:/data
+    ports:
+      - "6381:6379"
+    networks:
+      - linktracker-network
+volumes:
+  postgres_data:
+  valkey_data_1:
+  valkey_data_2:
+  valkey_data_3:
+networks:
+  linktracker-network:
+    driver: bridge

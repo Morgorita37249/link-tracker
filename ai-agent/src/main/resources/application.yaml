@@ -2,5 +2,26 @@ server:
   port: 8082
 
 spring:
+  kafka:
+    bootstrap-servers: kafka1:9092,kafka2:9093,kafka3:9094
   application:
     name: ai-agent
+
+ai-agent:
+  kafka:
+    input-topic: link.raw-updates
+    output-topic: link.processed-updates
+  filtering:
+    stop-words:
+      - spam
+      - ads
+      - promo
+      - viagra
+      - casino
+    excluded-authors:
+      - bot-user
+      - spam-bot
+    min-length: 20
+  summarization:
+    threshold: 500
+    mode: truncate

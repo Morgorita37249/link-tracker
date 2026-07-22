@@ -1,0 +1,30 @@
+spring:
+  kafka:
+    bootstrap-servers: localhost:9092
+    consumer:
+      group-id: test-group
+      auto-offset-reset: earliest
+    listener:
+      missing-topics-fatal: false
+
+ai-agent:
+  kafka:
+    input-topic: link.raw-updates
+    output-topic: link.processed-updates
+  filtering:
+    stop-words:
+      - spam
+      - ads
+      - promo
+      - viagra
+    excluded-authors:
+      - bot-user
+      - spam-bot
+    min-length: 20
+  summarization:
+    threshold: 500
+    mode: truncate
+
+logging:
+  level:
+    backend.academy.linktracker.ai: DEBUG

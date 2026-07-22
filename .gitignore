@@ -26,6 +26,8 @@ buildNumber.properties
 *.iws
 *.iml
 *.ipr
+*.env
+.env
 
 ### Eclipse ###
 .apt_generated

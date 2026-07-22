@@ -1,13 +1,98 @@
 server:
   port: 8081
+resilience4j:
+  circuitbreaker:
+    configs:
+      default:
+        sliding-window-size: 10
+        minimum-number-of-calls: 5
+        failure-rate-threshold: 50
+        wait-duration-in-open-state: 10s
+        permitted-number-of-calls-in-half-open-state: 3
+        register-health-indicator: true
+        automatic-transition-from-open-to-half-open-enabled: true
+    instances:
+      githubClient:
+        base-config: default
+      stackoverflowClient:
+        base-config: default
+      botClient:
+        base-config: default
 
+  ratelimiter:
+    configs:
+      default:
+        limit-for-period: 10
+        limit-refresh-period: 1s
+        timeout-duration: 0s
+    instances:
+      linkController:
+        base-config: default
+
+  retry:
+    instances:
+      githubClient:
+        max-attempts: 3
+        wait-duration: 2s
+        retry-exceptions:
+          - org.springframework.web.client.ResourceAccessException
+          - org.springframework.web.client.HttpServerErrorException
+          - java.io.IOException
+      stackoverflowClient:
+        max-attempts: 3
+        wait-duration: 2s
+        retry-exceptions:
+          - org.springframework.web.client.ResourceAccessException
+          - org.springframework.web.client.HttpServerErrorException
+      botClient:
+        max-attempts: 3
+        wait-duration: 2s
+        retry-exceptions:
+          - org.springframework.web.client.ResourceAccessException
+          - org.springframework.web.client.HttpServerErrorException
 spring:
+  cache:
+    type: none
+  data:
+    redis:
+      cluster:
+        nodes:
+          - valkey-node-1:6379
+          - valkey-node-2:6379
+          - valkey-node-3:6379
+
   application:
     name: scrapper
-
+  datasource:
+    url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://localhost:5432/linktracker}
+    username: ${SPRING_DATASOURCE_USERNAME:linktracker}
+    password: ${SPRING_DATASOURCE_PASSWORD:linktracker}
+    driver-class-name: org.postgresql.Driver
+  kafka:
+    bootstrap-servers: kafka1:9092,kafka2:9093,kafka3:9094
+    producer:
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.apache.kafka.common.serialization.StringSerializer
+      properties:
+        retries: 5
+        acks: all
+        enable.idempotence: true
+        max.in.flight.requests.per.connection: 1
 app:
+  http:
+    connect-timeout: 2s
+    read-timeout: 3s
+  transport: kafka
+  kafka:
+    topic:
+      link-updates: link-updates-topic
   stackoverflow:
     key: ${STACKOVERFLOW_KEY} # Use env variable. DO NOT KEEP TOKEN HERE
-    access-token: ${STACKOVERFLOW_ACCESS_KEY} # Use env variable. DO NOT KEEP TOKEN HERE
+    access-token: ${STACKOVERFLOW_ACCESS_TOKEN} # Use env variable. DO NOT KEEP TOKEN HERE
   github:
     token: ${GITHUB_TOKEN} # Use env variable. DO NOT KEEP TOKEN HERE
+  batch-size: 100
+  threads: 4
+access-type: ${ACCESS_TYPE:ORM}
+bot:
+  url: ${BOT_URL:http://localhost:8080}
